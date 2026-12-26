@@ -17,7 +17,7 @@ from analysis_core import Diagnostic, ROLES, default_roles, is_centered, phase_a
 from backend import SDLBackend, DemoBackend
 from correction_ui import CorrectionPanel
 from startup_ui import StartupPanel,TrayController
-from startup_core import config_dir, legacy_config_dir, migrate_legacy
+from startup_core import config_dir
 
 APP = "StickTuner v2.2.0"
 COLORS = ["#54dbec", "#a99aff", "#f4bd69", "#61d5a2", "#f18bb7", "#78a8ff"]
@@ -747,13 +747,7 @@ def main():
         except OSError as e:
             Q.QMessageBox.critical(None,APP,tr("No se pudo preparar la sesión local: ")+str(e))
             return 1
-    migration_messages=[]
-    if not (args.demo or args.smoke_test):
-        migration_messages=migrate_legacy(root,legacy_config_dir())
     window=Window(args.demo or args.smoke_test,started_by_windows=args.startup)
-    if migration_messages:
-        window.startup_panel.migration_notice.setText("\n".join(migration_messages))
-        window.startup_panel.migration_notice.show()
     app.aboutToQuit.connect(window.shutdown)
     app.setQuitOnLastWindowClosed(not window.tray_controller.available)
     if not (args.startup and window.startup_panel.prefs.start_hidden and window.tray_controller.available and not args.demo):

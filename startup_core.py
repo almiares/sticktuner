@@ -8,7 +8,6 @@ from correction_core import profile_payload, parse_profile, is_t16000
 APP_DIR = "StickTuner"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_NAME = "StickTuner"
-LEGACY_RUN_NAME = "HOSASMonitor"
 IDENTITY_RE = re.compile(r"[a-f0-9]{64}\Z")
 
 def config_dir():
@@ -16,10 +15,6 @@ def config_dir():
         return Path(os.environ.get("LOCALAPPDATA") or Path.home()/"AppData"/"Local")/APP_DIR
     return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home()/".config")/"sticktuner"
 
-def legacy_config_dir():
-    if os.name=="nt":
-        return config_dir().parent/"HOSAS Monitor"
-    return config_dir().parent/"hosas-monitor"
 
 def atomic_json(path, value):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
@@ -89,51 +84,6 @@ class Session:
         s=cls(parse_profile(d.get("profile")),d.get("identities"),d.get("dll_path"))
         s.validate();return s
 
-def migrate_legacy(root, legacy_root):
-    """Importa una sola vez si aún no existen archivos propios.
-    Lee y valida los originales sin modificarlos. El inicio y la salida
-    automática se habilitan únicamente por decisión expresa en StickTuner.
-    """
-    root,legacy_root=Path(root),Path(legacy_root)
-    if root.resolve()==legacy_root.resolve():
-        return []
-    pref,session=root/"preferences.json",root/"last_session.json"
-    if pref.exists() or session.exists():
-        return []
-    old_pref,old_session=legacy_root/pref.name,legacy_root/session.name
-    if not old_pref.exists() and not old_session.exists():
-        return []
-    messages=[]
-    prefs=Preferences()
-    try:
-        prefs=Preferences.load(old_pref)
-    except (ValueError,OSError,TypeError) as e:
-        messages.append(tr("No se importaron las preferencias anteriores: ")+str(e))
-    try:
-        old=Session.load(old_session)
-        if old is not None:
-            old.save(session)
-            messages.append(tr("Última sesión de HOSAS Monitor importada. Verifica los lados y ejes antes de activar vJoy."))
-    except (ValueError,OSError,TypeError) as e:
-        messages.append(tr("No se importó la última sesión anterior: ")+str(e))
-    prefs.autostart=False
-    prefs.auto_output=False
-    try:
-        prefs.save(pref)
-    except (ValueError,OSError,TypeError) as e:
-        messages.append(tr("No se guardaron las preferencias nuevas: ")+str(e))
-    messages.append(tr("El inicio automático y la activación automática no se transfieren. Desactiva el inicio de HOSAS Monitor y vuelve a habilitar estas opciones en StickTuner tras probarlo."))
-    return messages
-
-def legacy_startup_registered():
-    """Solo consulta el registro anterior; nunca lo modifica."""
-    if os.name!="nt":return False
-    import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,RUN_KEY) as key:
-            command,_=winreg.QueryValueEx(key,LEGACY_RUN_NAME)
-        return bool(command)
-    except FileNotFoundError:return False
 
 def resolve_sources(identities,states):
     """Devuelve IDs SDL solo si dos huellas de ruta únicas coinciden sin ambigüedad.

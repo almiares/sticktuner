@@ -17,15 +17,14 @@ StickTuner is a local desktop utility designed for dual Thrustmaster T.16000M jo
 - English and Spanish interface (v2.2.0), with a persistent language selector.
 - Compatible with the optional HidHide device filter to prevent duplicate physical/virtual input in games.
 
-**v2.2.0** (candidate) adds localization and game-neutral guidance. The stable **v2.1.0** release preserves the HOSAS Monitor v2.1 calibration and correction engine under a new name. The maintainer confirmed Windows operation with the dual T.16000M setup. Other hardware and driver combinations may need manual adjustment.
+**v2.2.0** adds localization and game-neutral guidance. Windows operation was confirmed with dual T.16000M joysticks. Other hardware and driver combinations may need manual adjustment.
 
 ## Quick start
 
-1. Download the [latest release](https://github.com/almiares/sticktuner/releases) or clone this repository.
-2. To run from source, install Python **3.12 x64** on Windows, run `instalar.bat`, then `iniciar.bat`.
-3. For a standalone Windows application, run `generar_exe.bat`. Keep the entire `dist\StickTuner` directory and run `StickTuner.exe` inside it. The executable is unsigned.
-4. For a demo without hardware, run `iniciar_demo.bat`.
-5. Connect both joysticks and check their left/right assignments and individual axes.
+1. Download `StickTuner-Windows-x64.zip` from the [latest release](https://github.com/almiares/sticktuner/releases/latest).
+2. Extract the complete ZIP, keep the `StickTuner` folder intact and run `StickTuner.exe`. No Python installation is required. The executable is unsigned.
+3. Connect both joysticks and check their left/right assignments and individual axes. Use simulation mode to explore without hardware.
+4. Alternatively, clone the source, install Python 3.12 x64, run `instalar.bat` then `iniciar.bat`. Run `generar_exe.bat` to build locally.
 
 Monitoring requires no virtual joystick driver. To use corrected outputs, install a compatible vJoy driver separately and configure device IDs 1 and 2 with X, Y, Rz and Slider, 16 buttons and one continuous POV. See the [Spanish setup guide](README.es.md) for details.
 
@@ -37,14 +36,14 @@ HidHide is a separate Windows driver/configuration utility, not bundled with Sti
 3. Restart affected applications when needed, confirm StickTuner can read both physical joysticks, and verify the virtual devices in `joy.cpl`.
 4. Bind your game/simulator or input mapping utility to vJoy 1 and 2. Remove duplicate physical bindings only after backing up your profiles.
 
-Do not run HOSAS Monitor and StickTuner simultaneously. Do not hide or allowlist unrelated devices or applications indiscriminately.
+Do not hide or allowlist unrelated devices or applications indiscriminately.
 
 ### Language
 Open **Startup & tray → Language / Idioma**. Select Español or English, then use **Exit completely** from the tray and reopen the app. Language is stored separately; axis profiles, device mapping and CSV schema are unchanged. Changing language does not automatically stop virtual output or restart the app. Standard system/driver messages may follow Windows or the installed Qt translations.
 
-## Migrating from HOSAS Monitor
+## Updating StickTuner
 
-Save a JSON backup, disable the old application's Windows startup, and exit it fully from the system tray. A first normal launch of StickTuner imports a valid previous v2.1 session if its own settings do not yet exist; the files in the original folder are unchanged. For earlier releases, manually import the JSON profile. Check physical left/right assignments before activating output. Windows startup and automatic virtual output must be re-enabled explicitly.
+Save a JSON profile backup and exit completely from the system tray. Replace the entire application folder with the new extracted folder, preferably at the same path. Existing StickTuner preferences and session are retained. If the executable path changes, update the HidHide allowlist and save startup preferences again. Check physical left/right assignments and virtual output before playing.
 
 Settings are stored locally under `%LOCALAPPDATA%\StickTuner`.
 

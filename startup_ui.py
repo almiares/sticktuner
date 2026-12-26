@@ -5,7 +5,7 @@ import os
 import time
 from PySide6 import QtCore,QtGui,QtWidgets as Q
 from correction_ui import title,note
-from startup_core import Preferences,Session,config_dir,resolve_sources,registered_startup,set_startup,legacy_startup_registered
+from startup_core import Preferences,Session,config_dir,resolve_sources,registered_startup,set_startup
 
 WAIT_SECONDS=30
 
@@ -129,13 +129,6 @@ class StartupPanel(Q.QWidget):
         controls.addWidget(self.save);controls.addStretch()
         self.exit_btn=Q.QPushButton(tr("Salir completamente"));self.exit_btn.clicked.connect(self.window.exit_completely)
         controls.addWidget(self.exit_btn);layout.addLayout(controls)
-        self.migration_notice=note("");self.migration_notice.hide()
-        try:
-            if legacy_startup_registered():
-                layout.addWidget(note(tr("HOSAS Monitor conserva una entrada de inicio con Windows. Desactívala en la aplicación anterior antes de habilitar la de StickTuner. No ejecutes ambos a la vez.")))
-        except OSError:
-            pass
-        layout.addWidget(self.migration_notice)
         self.resume_info=note("");layout.addWidget(self.resume_info)
         self.status=note("");layout.addWidget(self.status)
         layout.addWidget(note(tr("Los perfiles JSON de la versión anterior siguen siendo compatibles. Los ajustes de inicio se guardan localmente en ")+str(self.root)+"."))

@@ -1,49 +1,17 @@
-# StickTuner · v2.2.0 (candidata)
+# StickTuner · v2.2.0
 
 [English](README.md) | Español
 Aplicación local para Windows 11 escrita en Python 3.12, Pygame/SDL2, PySide6,
 PyQtGraph y NumPy. Diseñada para dos Thrustmaster T.16000M, con soporte de otros
 joysticks que SDL detecte.
 
-## Migrar desde HOSAS Monitor
+## Actualizar StickTuner
 
-StickTuner v2.1.0 conserva el motor de HOSAS Monitor v2.1. Esta edición cambia
-la identidad de la aplicación, el icono, la ruta de configuración y el EXE.
-La aplicación anterior queda como respaldo.
-
-1. En HOSAS Monitor guarda un perfil JSON de respaldo en Corrección / vJoy.
-   Si utilizas v2.1, desmarca **Iniciar con Windows**, guarda preferencias y
-   pulsa **Guardar configuración de inicio ahora**. Sal completamente desde
-   la bandeja (la X no basta); no dejes ambos programas ejecutándose.
-2. Extrae este ZIP a una carpeta independiente y ejecuta `generar_exe.bat`.
-   Conserva toda la carpeta `dist\StickTuner` y ubícala en su ruta definitiva.
-3. En HidHide, pestaña **Applications**, agrega la ruta completa del nuevo
-   `StickTuner.exe`. Conserva la entrada anterior como respaldo. En **Devices**,
-   conserva ocultos los joysticks físicos y visibles los dispositivos vJoy.
-4. Ejecuta StickTuner en modo normal (no simulación). Si existen los archivos de
-   HOSAS Monitor v2.1 y no hay configuración propia de StickTuner, importa los
-   parámetros y las preferencias compatibles, incluida la última sesión y las
-   identidades cuando estén disponibles. No modifica la carpeta de HOSAS Monitor.
-   Si la migración no está disponible (p. ej. v2.0), carga tu perfil JSON anterior
-   con **Cargar perfil JSON**. También puedes usar esa opción si ya tienes una
-   sesión propia y deseas importar el respaldo manualmente.
-5. Revisa los orígenes izquierdo/derecho y confirma los centros, las deadzones y
-   el movimiento de los ejes, botones y POV. Activa vJoy manualmente y verifica
-   ambos dispositivos en `joy.cpl`, tu herramienta de asignación y tu juego. Conserva los IDs de
-   vJoy 1 y 2; no necesitas reinstalar sus controladores.
-6. En **Inicio y bandeja**, guarda la configuración de inicio. La migración no
-   habilita el inicio automático ni la activación automática de vJoy. Una vez
-   conforme, activa las opciones que quieras, guarda preferencias y reinicia
-   Windows para comprobar su funcionamiento. No habilites los dos programas al
-   iniciar la sesión.
-7. Cierra con X y comprueba que la salida sigue funcionando; desde el icono de
-   StickTuner elige **Salir completamente** y verifica que se libera vJoy.
-
-### Volver a la versión anterior
-Deshabilita el inicio automático de StickTuner en **Inicio y bandeja**,
-guarda preferencias y sal completamente. Vuelve a abrir HOSAS Monitor
-y habilita allí las preferencias de inicio que utilizabas. Sus archivos
-originales y su autorización de HidHide permanecen intactos.
+1. Guarda un respaldo del perfil JSON y sal completamente desde la bandeja.
+2. Descarga `StickTuner-Windows-x64.zip` de [Releases](https://github.com/almiares/sticktuner/releases/latest) y extrae la carpeta completa. Puedes conservar la misma ruta del ejecutable para no cambiar el inicio automático ni HidHide.
+3. Las preferencias y la última sesión de StickTuner permanecen en `%LOCALAPPDATA%\StickTuner` y no se sobrescriben durante la actualización.
+4. Si cambias la ruta del EXE, actualiza la autorización en HidHide y guarda de nuevo las preferencias de inicio.
+5. Verifica los lados, ejes, centros, deadzones y salida virtual antes de jugar.
 
 ## Inicio automático y bandeja (v2.1.0)
 
@@ -117,6 +85,13 @@ los juegos reciban simultáneamente el joystick físico y el virtual.
    `joy.cpl`. Reasigna el juego a los vJoy tras respaldar los bindings.
 
 ## Inicio rápido (Windows 11)
+
+Descarga `StickTuner-Windows-x64.zip` desde [Releases](https://github.com/almiares/sticktuner/releases/latest).
+Extrae la carpeta completa `StickTuner` y ejecuta `StickTuner.exe`.
+No necesitas instalar Python. El ejecutable no está firmado digitalmente.
+vJoy y HidHide se instalan por separado cuando los necesites.
+
+### Ejecutar desde el código fuente
 1. Extrae el ZIP a una carpeta de tu PC; no ejecutes los BAT desde el ZIP.
 2. Instala Python 3.12 **de 64 bits** desde https://www.python.org/downloads/
    (incluye el lanzador `py`; selecciona la opción de añadir Python a PATH).
@@ -302,7 +277,7 @@ El centro del slider virtual no implica necesariamente acelerador cero en el jue
   seguro del juego o simulador. La exacta detección y compatibilidad dependen
   de tu hardware, driver, versión del sistema y juego.
 
-**Validación:** esta edición conserva el motor anterior y añade pruebas unitarias de migración y registro de inicio. El script de construcción ejecuta las pruebas unitarias, las pruebas GUI simuladas y una prueba de apertura del EXE. La compilación y la integración con vJoy/HidHide y los joysticks reales requieren Windows; no se han verificado en este entorno.
+**Validación:** esta edición incluye pruebas unitarias de restauración de sesión y registro de inicio. El script de construcción ejecuta las pruebas unitarias, las pruebas GUI simuladas y una prueba de apertura del EXE. La compilación y la integración con vJoy/HidHide y los joysticks reales requieren Windows; comprueba la compatibilidad con tus dispositivos.
 Referencia del SDK: https://github.com/shauleiz/vJoy/blob/master/SDK/inc/vjoyinterface.h
 
 ## Historial y archivos CSV
@@ -330,7 +305,7 @@ firmado digitalmente; Windows podría mostrar una advertencia.
 Se eligió `--onedir` por arranque y depuración más sencillos. Si prefieres un único
 archivo, reemplaza `--onedir` por `--onefile` y lo encontrarás en
 `dist\StickTuner.exe`; conserva la opción `--windowed` para no abrir consola.
-No es posible generar el ejecutable nativo Windows desde un host Linux con PyInstaller. Puedes reutilizar Python 3.12 ya instalado; no reinstales Python. Sigue la sección de migración para autorizar el nuevo ejecutable en HidHide.
+No es posible generar el ejecutable nativo Windows desde un host Linux con PyInstaller. Puedes reutilizar Python 3.12 ya instalado; no reinstales Python. Sigue la sección de actualización para autorizar el nuevo ejecutable en HidHide.
 
 ## Solución de problemas
 - En Windows pulsa Win+R, escribe `joy.cpl` y comprueba que detecta ambas palancas.

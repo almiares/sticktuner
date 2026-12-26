@@ -169,25 +169,6 @@ EN = {'\nPuedes activar el modo simulación.': '\nYou can enable simulation mode
  'Eje {0}': 'Axis {0}',
  'El eje no fue diagnosticado como centrado.': 'The axis was not diagnosed as centered.',
  'El inicio automático solo está disponible en Windows.': 'Automatic startup is only available on Windows.',
- 'El inicio automático y la activación automática no se transfieren. Desactiva el inicio de HOSAS Monitor y vuelve a habilitar estas opciones en StickTuner tras probarlo.': 'Automatic '
-                                                                                                                                                                             'startup '
-                                                                                                                                                                             'and '
-                                                                                                                                                                             'activation '
-                                                                                                                                                                             'are '
-                                                                                                                                                                             'not '
-                                                                                                                                                                             'transferred. '
-                                                                                                                                                                             'Disable '
-                                                                                                                                                                             'HOSAS '
-                                                                                                                                                                             'Monitor '
-                                                                                                                                                                             'startup '
-                                                                                                                                                                             'and '
-                                                                                                                                                                             're-enable '
-                                                                                                                                                                             'these '
-                                                                                                                                                                             'options '
-                                                                                                                                                                             'in '
-                                                                                                                                                                             'StickTuner '
-                                                                                                                                                                             'after '
-                                                                                                                                                                             'testing.',
  'Elegir DLL x64': 'Choose x64 DLL',
  'Entrada': 'Input',
  'Error SDL: ': 'SDL error: ',
@@ -213,30 +194,6 @@ EN = {'\nPuedes activar el modo simulación.': '\nYou can enable simulation mode
  'Guardar perfil JSON': 'Save JSON profile',
  'Guardar perfil de ambos joysticks': 'Save profile for both joysticks',
  'Guardar preferencias': 'Save preferences',
- 'HOSAS Monitor conserva una entrada de inicio con Windows. Desactívala en la aplicación anterior antes de habilitar la de StickTuner. No ejecutes ambos a la vez.': 'HOSAS '
-                                                                                                                                                                     'Monitor '
-                                                                                                                                                                     'still '
-                                                                                                                                                                     'has '
-                                                                                                                                                                     'a '
-                                                                                                                                                                     'Windows '
-                                                                                                                                                                     'startup '
-                                                                                                                                                                     'entry. '
-                                                                                                                                                                     'Disable '
-                                                                                                                                                                     'it '
-                                                                                                                                                                     'in '
-                                                                                                                                                                     'the '
-                                                                                                                                                                     'old '
-                                                                                                                                                                     'app '
-                                                                                                                                                                     'before '
-                                                                                                                                                                     'enabling '
-                                                                                                                                                                     'StickTuner '
-                                                                                                                                                                     'startup. '
-                                                                                                                                                                     'Do '
-                                                                                                                                                                     'not '
-                                                                                                                                                                     'run '
-                                                                                                                                                                     'both '
-                                                                                                                                                                     'at '
-                                                                                                                                                                     'once.',
  'Historial en vivo': 'Live history',
  'Identidad de joystick inválida.': 'Invalid joystick identity.',
  'Identidades no verificables; deberás elegir los orígenes.': 'Identities not verifiable; select sources manually.',
@@ -442,10 +399,7 @@ EN = {'\nPuedes activar el modo simulación.': '\nYou can enable simulation mode
  'No se encontró vJoyInterface.dll x64. Instala vJoy y elige el DLL instalado.': 'x64 vJoyInterface.dll not found. Install vJoy and select '
                                                                                  'the installed DLL.',
  'No se guardaron datos de esta prueba.': 'No data was saved for this test.',
- 'No se guardaron las preferencias nuevas: ': 'New preferences were not saved: ',
  'No se guardó la última configuración: ': 'Last configuration was not saved: ',
- 'No se importaron las preferencias anteriores: ': 'Previous preferences were not imported: ',
- 'No se importó la última sesión anterior: ': 'Previous session was not imported: ',
  'No se pudieron guardar preferencias: ': 'Could not save preferences: ',
  'No se pudo activar vJoy al inicio. Revisa el estado en Corrección / vJoy y activa manualmente.': 'Could not enable vJoy on startup. '
                                                                                                    'Check Correction / vJoy and enable '
@@ -652,9 +606,6 @@ EN = {'\nPuedes activar el modo simulación.': '\nYou can enable simulation mode
  'Índice del eje físico SDL (consulta Monitor).': 'Physical SDL axis index (see Monitor).',
  'Última configuración: guardada · ': 'Last configuration: saved · ',
  'Última configuración: sin guardar.': 'Last configuration: not saved.',
- 'Última sesión de HOSAS Monitor importada. Verifica los lados y ejes antes de activar vJoy.': 'Previous HOSAS Monitor session imported. '
-                                                                                               'Verify sides and axes before enabling '
-                                                                                               'vJoy.',
  'Última sesión: ': 'Last session: ',
  '● CORRECCIÓN EN VISTA PREVIA': '● CORRECTION PREVIEW',
  '● Conectado': '● Connected',
