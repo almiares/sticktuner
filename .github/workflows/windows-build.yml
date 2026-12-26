@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -37,6 +39,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/ui_startup.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/ui_i18n.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build standalone application
         run: >
           python -m PyInstaller --noconfirm --clean --windowed --onedir
@@ -46,5 +50,38 @@ jobs:
       - name: Verify the packaged executable
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath 'dist/StickTuner/StickTuner.exe' -ArgumentList '--smoke-test' -Wait -PassThru
-          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          foreach ($lang in @('es','en')) {
+            $p = Start-Process -FilePath 'dist/StickTuner/StickTuner.exe' -ArgumentList '--smoke-test', '--language', $lang -Wait -PassThru
+            if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          }
+
+      - name: Package Windows ZIP and checksum
+        run: python package_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StickTuner-Windows-x64
+          path: |
+            dist/StickTuner-Windows-x64.zip
+            dist/StickTuner-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: github.event_name == 'release' && github.event.action == 'published'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: StickTuner-Windows-x64
+          path: release-assets
+      - name: Attach verified Windows package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          cd release-assets
+          sha256sum -c StickTuner-Windows-x64.zip.sha256
+          gh release upload "$RELEASE_TAG" StickTuner-Windows-x64.zip StickTuner-Windows-x64.zip.sha256 --repo "$GITHUB_REPOSITORY"

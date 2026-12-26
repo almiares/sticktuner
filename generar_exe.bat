@@ -18,11 +18,15 @@ if errorlevel 1 goto fail
 if errorlevel 1 goto fail
 ".venv\Scripts\python.exe" tests\ui_startup.py
 if errorlevel 1 goto fail
+".venv\Scripts\python.exe" tests\ui_i18n.py
+if errorlevel 1 goto fail
 set "QT_QPA_PLATFORM="
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --windowed --onedir --name StickTuner --icon assets\sticktuner.ico --exclude-module PyQt5 --exclude-module PyQt6 --exclude-module PySide2 --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets main.py
 if errorlevel 1 goto fail
 set "QT_QPA_PLATFORM=offscreen"
-start "" /wait "dist\StickTuner\StickTuner.exe" --smoke-test
+start "" /wait "dist\StickTuner\StickTuner.exe" --smoke-test --language es
+if errorlevel 1 goto fail
+start "" /wait "dist\StickTuner\StickTuner.exe" --smoke-test --language en
 if errorlevel 1 goto fail
 set "QT_QPA_PLATFORM="
 echo.

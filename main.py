@@ -1,4 +1,5 @@
 """StickTuner | Windows 11 | Solo lectura del hardware."""
+from i18n import tr, translated_status, set_language, load_language
 import argparse
 import csv
 from collections import deque
@@ -16,9 +17,9 @@ from analysis_core import Diagnostic, ROLES, default_roles, is_centered, phase_a
 from backend import SDLBackend, DemoBackend
 from correction_ui import CorrectionPanel
 from startup_ui import StartupPanel,TrayController
-from startup_core import config_dir, legacy_config_dir, migrate_legacy
+from startup_core import config_dir
 
-APP = "StickTuner v2.1.0"
+APP = "StickTuner v2.2.0"
 COLORS = ["#54dbec", "#a99aff", "#f4bd69", "#61d5a2", "#f18bb7", "#78a8ff"]
 MAX_HISTORY = 60
 STYLE = """
@@ -103,13 +104,13 @@ class DeviceCard(Q.QFrame):
         head = Q.QHBoxLayout()
         self.alias = Q.QLineEdit(state.alias)
         self.alias.setStyleSheet("QLineEdit{background:#111b26;border:1px solid #334458;border-radius:5px;padding:5px;font-size:15px;font-weight:600;}")
-        self.alias.setToolTip("Nombre de sesión; mueve una palanca para identificarla y escribe Izquierdo o Derecho.")
+        self.alias.setToolTip(tr("Nombre de sesión; mueve una palanca para identificarla y escribe Izquierdo o Derecho."))
         self.alias.textChanged.connect(lambda s: setattr(state, "alias", s))
         head.addWidget(self.alias, 1)
-        self.connection = label("● Conectado", "status")
+        self.connection = label(tr("● Conectado"), "status")
         head.addWidget(self.connection)
         layout.addLayout(head)
-        self.info = label(f"{state.snap.name}  ·  ID SDL {state.snap.key}", "subtitle")
+        self.info = label(tr('{0}  ·  ID SDL {1}', state.snap.name, state.snap.key), "subtitle")
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
         upper = Q.QHBoxLayout()
@@ -122,8 +123,8 @@ class DeviceCard(Q.QFrame):
         self.plot.setMenuEnabled(False)
         self.plot.setAspectLocked(False)
         self.plot.showGrid(x=True,y=True,alpha=.2)
-        self.plot.setLabel("bottom","X asignado (%)")
-        self.plot.setLabel("left","Y asignado (%)")
+        self.plot.setLabel("bottom",tr("X asignado (%)"))
+        self.plot.setLabel("left",tr("Y asignado (%)"))
         for angle in (0,90):
             self.plot.addItem(pg.InfiniteLine(pos=0,angle=angle,pen=pg.mkPen("#637991",style=QtCore.Qt.PenStyle.DashLine)))
         self.zone = self.plot.plot(pen=pg.mkPen("#61d5a2",width=1.5))
@@ -131,18 +132,18 @@ class DeviceCard(Q.QFrame):
         upper.addWidget(self.plot, 3)
         detail = Q.QVBoxLayout()
         detail.setSpacing(3)
-        detail.addWidget(label("POSICIÓN X / Y","muted"))
+        detail.addWidget(label(tr("POSICIÓN X / Y"),"muted"))
         self.xy = label("—","section")
         self.xy.setWordWrap(True)
         detail.addWidget(self.xy)
-        detail.addWidget(label("Desviación radial","muted"))
+        detail.addWidget(label(tr("Desviación radial"),"muted"))
         self.radial = label("—","section")
         detail.addWidget(self.radial)
-        detail.addWidget(label("Botones activos","muted"))
+        detail.addWidget(label(tr("Botones activos"),"muted"))
         self.buttons = label("—","section")
         self.buttons.setWordWrap(True)
         detail.addWidget(self.buttons)
-        detail.addWidget(label("Escala XY","muted"))
+        detail.addWidget(label(tr("Escala XY"),"muted"))
         self.zoom = Q.QComboBox()
         self.zoom.addItems(["±100%","±10%","±2%"])
         self.zoom.currentIndexChanged.connect(self.change_zoom)
@@ -152,7 +153,7 @@ class DeviceCard(Q.QFrame):
         layout.addLayout(upper)
         n = len(state.roles)
         self.table = Q.QTableWidget(n,5)
-        self.table.setHorizontalHeaderLabels(["Eje SDL","Función / centro","Lectura","DZ visual","Estado"])
+        self.table.setHorizontalHeaderLabels([tr("Eje SDL"),tr("Función / centro"),tr("Lectura"),tr("DZ visual"),tr("Estado")])
         self.table.verticalHeader().hide()
         self.table.setAlternatingRowColors(True)
         self.table.setSelectionMode(Q.QAbstractItemView.SelectionMode.NoSelection)
@@ -167,9 +168,10 @@ class DeviceCard(Q.QFrame):
         for i, role in enumerate(state.roles):
             self.table.setItem(i,0,cell(i))
             cb = Q.QComboBox()
-            cb.addItems(ROLES)
-            cb.setCurrentText(role)
-            cb.currentTextChanged.connect(lambda value, a=i: self.change_role(a,value))
+            for key in ROLES:
+                cb.addItem(tr(key), key)
+            cb.setCurrentIndex(cb.findData(role))
+            cb.currentIndexChanged.connect(lambda index, a=i, combo=cb: self.change_role(a,combo.itemData(index)))
             self.table.setCellWidget(i,1,cb)
             self.roles.append(cb)
             self.table.setItem(i,2,cell("—"))
@@ -179,14 +181,14 @@ class DeviceCard(Q.QFrame):
             sp.setSingleStep(.1)
             sp.setSuffix("%")
             sp.setValue(state.zones[i])
-            sp.setToolTip("Umbral de visualización. No cambia la zona muerta real.")
+            sp.setToolTip(tr("Umbral de visualización. No cambia la zona muerta real."))
             sp.valueChanged.connect(lambda val,a=i: self.change_zone(a,val))
             self.table.setCellWidget(i,3,sp)
             self.spins.append(sp)
             self.table.setItem(i,4,cell("—"))
             self.table.setRowHeight(i,34)
         layout.addWidget(self.table)
-        tip = label("DZ visual: umbral de comparación por eje, no aplicado al dispositivo.", "subtitle")
+        tip = label(tr("DZ visual: umbral de comparación por eje, no aplicado al dispositivo."), "subtitle")
         tip.setWordWrap(True)
         layout.addWidget(tip)
         self.refresh()
@@ -208,30 +210,30 @@ class DeviceCard(Q.QFrame):
 
     def refresh(self):
         s = self.state
-        self.connection.setText("● Conectado" if s.connected else "● Desconectado")
+        self.connection.setText(tr("● Conectado") if s.connected else tr("● Desconectado"))
         self.connection.setStyleSheet("color:#77e4b1" if s.connected else "color:#f4a271")
         if not s.connected:
             self.dot.setData([],[])
-            self.xy.setText("Sin señal")
+            self.xy.setText(tr("Sin señal"))
             self.radial.setText("—")
             self.buttons.setText("—")
             for i in range(len(s.roles)):
                 set_cell(self.table,i,2,"—")
-                set_cell(self.table,i,4,"Sin señal","#8fa4bb")
+                set_cell(self.table,i,4,tr("Sin señal"),"#8fa4bb")
             return
         for i, value in enumerate(s.snap.axes):
             centered = is_centered(s.roles[i])
             self.spins[i].setEnabled(centered)
             outside = abs(value*100) > s.zones[i]
             set_cell(self.table,i,2,fmt(value*100, True))
-            set_cell(self.table,i,4,("Fuera" if outside else "Dentro") if centered else "Sin centro",
+            set_cell(self.table,i,4,(tr("Fuera") if outside else tr("Dentro")) if centered else tr("Sin centro"),
                      "#f4bd69" if centered and outside else "#77e4b1" if centered else "#8fa4bb")
         x = next((i for i,r in enumerate(s.roles) if r==ROLES[0]),None)
         y = next((i for i,r in enumerate(s.roles) if r==ROLES[1]),None)
         if x is None or y is None:
             self.dot.setData([],[])
             self.zone.setData([],[])
-            self.xy.setText("Asigna X e Y")
+            self.xy.setText(tr("Asigna X e Y"))
             self.radial.setText("—")
         else:
             px, py = s.snap.axes[x]*100, s.snap.axes[y]*100
@@ -240,7 +242,7 @@ class DeviceCard(Q.QFrame):
             self.dot.setData([px],[py])
             self.xy.setText(f"X {px:+.2f}%\nY {py:+.2f}%")
             self.radial.setText(f"{math.hypot(px,py):.2f}%")
-        self.buttons.setText(", ".join(map(str,s.snap.buttons)) or "Ninguno")
+        self.buttons.setText(", ".join(map(str,s.snap.buttons)) or tr("Ninguno"))
 
 class Window(Q.QMainWindow):
     def __init__(self, demo=False, started_by_windows=False, settings_root=None):
@@ -273,11 +275,11 @@ class Window(Q.QMainWindow):
         header = Q.QHBoxLayout()
         h = Q.QVBoxLayout()
         h.addWidget(label(APP,"title"))
-        h.addWidget(label("Diagnóstico de drift y jitter · Ajuste de ejes · Corrección virtual opcional","subtitle"))
+        h.addWidget(label(tr("Diagnóstico de drift y jitter · Ajuste de ejes · Corrección virtual opcional"),"subtitle"))
         header.addLayout(h,1)
-        self.device_count = label("Buscando dispositivos…","status")
+        self.device_count = label(tr("Buscando dispositivos…"),"status")
         header.addWidget(self.device_count)
-        self.mode_btn = Q.QPushButton("Usar hardware real" if demo else "Modo simulación")
+        self.mode_btn = Q.QPushButton(tr("Usar hardware real") if demo else tr("Modo simulación"))
         self.mode_btn.clicked.connect(self.toggle_mode)
         header.addWidget(self.mode_btn)
         v.addLayout(header)
@@ -286,24 +288,25 @@ class Window(Q.QMainWindow):
         dh.setContentsMargins(12,10,12,10)
         row = Q.QHBoxLayout()
         info = Q.QVBoxLayout()
-        self.diag_status = label("Diagnóstico de centrado","section")
-        self.diag_desc = label("43 s: reposo, recorrido completo y 3 retornos al centro. Confirma las funciones de los ejes antes de iniciar.","subtitle")
+        self.diag_status = label(tr("Diagnóstico de centrado"),"section")
+        self.diag_desc = label(tr("43 s: reposo, recorrido completo y 3 retornos al centro. Confirma las funciones de los ejes antes de iniciar."),"subtitle")
         self.diag_desc.setWordWrap(True)
         info.addWidget(self.diag_status)
         info.addWidget(self.diag_desc)
         row.addLayout(info,1)
         self.demo_control = Q.QComboBox()
-        self.demo_control.addItems(["Reposo","Movimiento"])
+        for mode in ("Reposo","Movimiento"):
+            self.demo_control.addItem(tr(mode),mode)
         self.demo_control.setVisible(demo)
-        self.demo_control.currentTextChanged.connect(self.demo_changed)
+        self.demo_control.currentIndexChanged.connect(lambda _: self.demo_changed(self.demo_control.currentData()))
         row.addWidget(self.demo_control)
-        self.start_btn = Q.QPushButton("Iniciar diagnóstico")
+        self.start_btn = Q.QPushButton(tr("Iniciar diagnóstico"))
         self.start_btn.setObjectName("primary")
         self.start_btn.clicked.connect(self.start_diag)
         self.start_btn.setEnabled(False)
         row.addWidget(self.start_btn)
-        self.cancel_btn = Q.QPushButton("Cancelar")
-        self.cancel_btn.clicked.connect(lambda: self.cancel_diag("Diagnóstico cancelado."))
+        self.cancel_btn = Q.QPushButton(tr("Cancelar"))
+        self.cancel_btn.clicked.connect(lambda: self.cancel_diag(tr("Diagnóstico cancelado.")))
         self.cancel_btn.setEnabled(False)
         row.addWidget(self.cancel_btn)
         dh.addLayout(row)
@@ -327,7 +330,7 @@ class Window(Q.QMainWindow):
         self.grid.setColumnStretch(0,1)
         self.grid.setColumnStretch(1,1)
         self.grid.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
-        self.empty = label("Conecta tus joysticks USB. Si ya están conectados, verifica joy.cpl en Windows.","section")
+        self.empty = label(tr("Conecta tus joysticks USB. Si ya están conectados, verifica joy.cpl en Windows."),"section")
         self.empty.setWordWrap(True)
         self.grid.addWidget(self.empty,0,0,1,2)
         scroll.setWidget(container)
@@ -336,28 +339,28 @@ class Window(Q.QMainWindow):
         hv = Q.QVBoxLayout(history)
         hv.setContentsMargins(12,8,12,8)
         control = Q.QHBoxLayout()
-        control.addWidget(label("Historial en vivo","section"))
+        control.addWidget(label(tr("Historial en vivo"),"section"))
         control.addStretch()
         self.history_device = Q.QComboBox()
         self.history_device.setMinimumWidth(170)
         self.history_device.currentIndexChanged.connect(self.rebuild_history)
         control.addWidget(self.history_device)
         self.history_seconds = Q.QComboBox()
-        self.history_seconds.addItems(["10 segundos","30 segundos","60 segundos"])
+        self.history_seconds.addItems([tr("10 segundos"),tr("30 segundos"),tr("60 segundos")])
         self.history_seconds.setCurrentIndex(1)
         control.addWidget(self.history_seconds)
         self.history_zoom = Q.QComboBox()
         self.history_zoom.addItems(["Y ±100%","Y ±10%","Y ±2%"])
         self.history_zoom.currentIndexChanged.connect(self.history_scale)
         control.addWidget(self.history_zoom)
-        export = Q.QPushButton("Exportar historial CSV")
+        export = Q.QPushButton(tr("Exportar historial CSV"))
         export.clicked.connect(self.export_history)
         control.addWidget(export)
         hv.addLayout(control)
         self.history_plot = pg.PlotWidget()
         self.history_plot.setMinimumHeight(120)
-        self.history_plot.setLabel("bottom","Tiempo relativo (s)")
-        self.history_plot.setLabel("left","Eje (%)")
+        self.history_plot.setLabel("bottom",tr("Tiempo relativo (s)"))
+        self.history_plot.setLabel("left",tr("Eje (%)"))
         self.history_plot.showGrid(x=True,y=True,alpha=.2)
         self.history_plot.setYRange(-100,100,padding=.03)
         self.history_plot.setMenuEnabled(False)
@@ -366,37 +369,37 @@ class Window(Q.QMainWindow):
         hv.addWidget(self.history_plot,1)
         self.curves = []
         ml.addWidget(history,2)
-        self.tabs.addTab(monitor,"Monitor")
+        self.tabs.addTab(monitor,tr("Monitor"))
         results = Q.QWidget()
         rl = Q.QVBoxLayout(results)
         rh = Q.QHBoxLayout()
-        self.result_status = label("Sin diagnóstico todavía.","section")
+        self.result_status = label(tr("Sin diagnóstico todavía."),"section")
         rh.addWidget(self.result_status,1)
-        self.apply_btn = Q.QPushButton("Usar DZ solo en monitor")
+        self.apply_btn = Q.QPushButton(tr("Usar DZ solo en monitor"))
         self.apply_btn.clicked.connect(self.apply_zones)
         self.apply_btn.setEnabled(False)
         rh.addWidget(self.apply_btn)
-        self.save_result = Q.QPushButton("Exportar diagnóstico CSV")
+        self.save_result = Q.QPushButton(tr("Exportar diagnóstico CSV"))
         self.save_result.clicked.connect(self.export_results)
         self.save_result.setEnabled(False)
         rh.addWidget(self.save_result)
         rl.addLayout(rh)
         self.result_table = Q.QTableWidget(0,11)
-        self.result_table.setHorizontalHeaderLabels(["Dispositivo","Eje","Función","Centro","Jitter P95−P05","Retorno","Pico absoluto","DZ sugerida","Mín.","Máx.","Evaluación"])
+        self.result_table.setHorizontalHeaderLabels([tr("Dispositivo"),tr("Eje"),tr("Función"),tr("Centro"),tr("Jitter P95−P05"),tr("Retorno"),tr("Pico absoluto"),tr("DZ sugerida"),tr("Mín."),tr("Máx."),tr("Evaluación")])
         self.result_table.verticalHeader().hide()
         self.result_table.setAlternatingRowColors(True)
         self.result_table.horizontalHeader().setSectionResizeMode(Q.QHeaderView.ResizeMode.ResizeToContents)
         self.result_table.horizontalHeader().setStretchLastSection(True)
         rl.addWidget(self.result_table,1)
-        note = label("Lecturas en % del recorrido por semieje. Centro = mediana del reposo. Jitter = P95−P05. Retorno = peor mediana de los 3 ciclos. DZ = pico absoluto observado + 0,5 puntos porcentuales, redondeado hacia arriba. Umbrales heurísticos: deriva ≥ 0,5%, jitter ≥ 0,5%, retorno ≥ 1%. Si DZ ≥ 10% o recorrido incompleto, revisa asignación y repite la prueba. No es una calibración ni certificación del hardware.","muted")
+        note = label(tr("Lecturas en % del recorrido por semieje. Centro = mediana del reposo. Jitter = P95−P05. Retorno = peor mediana de los 3 ciclos. DZ = pico absoluto observado + 0,5 puntos porcentuales, redondeado hacia arriba. Umbrales heurísticos: deriva ≥ 0,5%, jitter ≥ 0,5%, retorno ≥ 1%. Si DZ ≥ 10% o recorrido incompleto, revisa asignación y repite la prueba. No es una calibración ni certificación del hardware."),"muted")
         note.setWordWrap(True)
         rl.addWidget(note)
-        self.tabs.addTab(results,"Diagnóstico")
+        self.tabs.addTab(results,tr("Diagnóstico"))
         self.correction=CorrectionPanel(self)
-        self.tabs.addTab(self.correction,"Corrección / vJoy")
-        self.statusBar().showMessage("Monitor físico de solo lectura · salida virtual desactivada por defecto")
+        self.tabs.addTab(self.correction,tr("Corrección / vJoy"))
+        self.statusBar().showMessage(tr("Monitor físico de solo lectura · salida virtual desactivada por defecto"))
         self.startup_panel=StartupPanel(self,settings_root,started_by_windows)
-        self.tabs.addTab(self.startup_panel,"Inicio y bandeja")
+        self.tabs.addTab(self.startup_panel,tr("Inicio y bandeja"))
         self.tray_controller=TrayController(self)
         self.timer = QtCore.QTimer(self)
         self.timer.setTimerType(QtCore.Qt.TimerType.PreciseTimer)
@@ -406,14 +409,14 @@ class Window(Q.QMainWindow):
         self.ui_timer.timeout.connect(self.refresh)
         self.ui_timer.start(50)
         if self.backend_error:
-            self.empty.setText("No se pudo iniciar SDL: " + self.backend_error + "\nPuedes activar el modo simulación.")
+            self.empty.setText(tr("No se pudo iniciar SDL: ") + self.backend_error + tr("\nPuedes activar el modo simulación."))
 
     def toggle_mode(self):
         self.startup_panel.cancel_pending()
-        if self.correction.feeder: self.correction.stop("Cambio de modo.")
-        if self.diagnostic: self.cancel_diag("Modo cambiado; diagnóstico cancelado.")
+        if self.correction.feeder: self.correction.stop(tr("Cambio de modo."))
+        if self.diagnostic: self.cancel_diag(tr("Modo cambiado; diagnóstico cancelado."))
         for slot in self.correction.slots:
-            slot.device.clear();slot.device.addItem("Selecciona una palanca",None)
+            slot.device.clear();slot.device.addItem(tr("Selecciona una palanca"),None)
         if self.backend: self.backend.close()
         self.demo = not self.demo
         self.backend = None
@@ -430,18 +433,18 @@ class Window(Q.QMainWindow):
         self.results.clear()
         self.result_meta.clear()
         self.result_table.setRowCount(0)
-        self.result_status.setText("Sin diagnóstico todavía.")
+        self.result_status.setText(tr("Sin diagnóstico todavía."))
         self.apply_btn.setEnabled(False)
         self.save_result.setEnabled(False)
         self.history_device.clear()
-        self.empty.setText("Conecta tus joysticks USB." if not self.backend_error else "Error SDL: "+self.backend_error)
+        self.empty.setText(tr("Conecta tus joysticks USB.") if not self.backend_error else tr("Error SDL: ")+self.backend_error)
         self.empty.show()
-        self.mode_btn.setText("Usar hardware real" if self.demo else "Modo simulación")
+        self.mode_btn.setText(tr("Usar hardware real") if self.demo else tr("Modo simulación"))
         self.demo_control.setVisible(self.demo)
         self.demo_control.setCurrentIndex(0)
         self.progress.setValue(0)
-        self.diag_status.setText("Diagnóstico de centrado")
-        self.diag_desc.setText("43 s: reposo, recorrido completo y 3 retornos al centro.")
+        self.diag_status.setText(tr("Diagnóstico de centrado"))
+        self.diag_desc.setText(tr("43 s: reposo, recorrido completo y 3 retornos al centro."))
         self.sample()
         self.correction.refresh()
 
@@ -450,7 +453,7 @@ class Window(Q.QMainWindow):
 
     def roles_changed(self):
         self.apply_btn.setEnabled(False)
-        self.statusBar().showMessage("Asignación de ejes modificada; repite el diagnóstico antes de aplicar sugerencias.")
+        self.statusBar().showMessage(tr("Asignación de ejes modificada; repite el diagnóstico antes de aplicar sugerencias."))
 
     def sample(self):
         if not self.backend: return
@@ -458,9 +461,9 @@ class Window(Q.QMainWindow):
         try:
             snaps = self.backend.poll()
         except Exception as e:
-            self.statusBar().showMessage("Error leyendo SDL: " + str(e))
-            if self.diagnostic: self.cancel_diag("Error de lectura; diagnóstico cancelado.")
-            if self.correction.feeder: self.correction.stop("Error de lectura SDL; salida detenida.")
+            self.statusBar().showMessage(tr("Error leyendo SDL: ") + str(e))
+            if self.diagnostic: self.cancel_diag(tr("Error de lectura; diagnóstico cancelado."))
+            if self.correction.feeder: self.correction.stop(tr("Error de lectura SDL; salida detenida."))
             for s in self.states.values(): s.connected = False
             return
         snaps = [s for s in snaps if s.axes]
@@ -503,7 +506,7 @@ class Window(Q.QMainWindow):
         if self.diagnostic:
             active = {k:s.snap.axes for k,s in self.states.items() if s.connected}
             if set(active) != set(self.diagnostic.roles):
-                self.cancel_diag("Cambió la conexión USB. Vuelve a iniciar la prueba.")
+                self.cancel_diag(tr("Cambió la conexión USB. Vuelve a iniciar la prueba."))
             elif phase_at(now-self.diagnostic.started)[0] == "done":
                 self.finish_diag()
             else:
@@ -518,8 +521,8 @@ class Window(Q.QMainWindow):
             self.tray_controller.update()
             return
         active = sum(s.connected for s in self.states.values())
-        self.device_count.setText(f"{'SIMULACIÓN · ' if self.demo else ''}{active} dispositivo(s)")
-        if self.backend_error: self.device_count.setText("SDL no disponible")
+        self.device_count.setText((tr("SIMULACIÓN · ") if self.demo else "") + tr("{0} dispositivo(s)",active))
+        if self.backend_error: self.device_count.setText(tr("SDL no disponible"))
         for card in self.cards.values(): card.refresh()
         for i in range(self.history_device.count()):
             k = self.history_device.itemData(i)
@@ -533,14 +536,14 @@ class Window(Q.QMainWindow):
             phase,i,record,remain = phase_at(elapsed)
             self.progress.setValue(min(430,int(elapsed*10)))
             if phase=="rest":
-                self.diag_status.setText(f"1/3 · Reposo · {math.ceil(remain)} s")
-                self.diag_desc.setText("Suelta ambas palancas completamente. No toques los ejes centrados.")
+                self.diag_status.setText(tr('1/3 · Reposo · {0} s', math.ceil(remain)))
+                self.diag_desc.setText(tr("Suelta ambas palancas completamente. No toques los ejes centrados."))
             elif phase=="travel":
-                self.diag_status.setText(f"2/3 · Recorrido · {math.ceil(remain)} s")
-                self.diag_desc.setText("Mueve X, Y, giro y slider de ambos joysticks lentamente a todos sus extremos.")
+                self.diag_status.setText(tr('2/3 · Recorrido · {0} s', math.ceil(remain)))
+                self.diag_desc.setText(tr("Mueve X, Y, giro y slider de ambos joysticks lentamente a todos sus extremos."))
             elif phase=="return":
-                self.diag_status.setText(f"3/3 · Retorno {i+1}/3 · {math.ceil(remain)} s")
-                self.diag_desc.setText("QUIETO: registrando centro." if record else "Mueve y suelta ambas palancas antes de los últimos 2 segundos.")
+                self.diag_status.setText(tr('3/3 · Retorno {0}/3 · {1} s', i + 1, math.ceil(remain)))
+                self.diag_desc.setText(tr("QUIETO: registrando centro.") if record else tr("Mueve y suelta ambas palancas antes de los últimos 2 segundos."))
             if self.demo:
                 self.backend.mode = "Movimiento" if phase=="travel" or (phase=="return" and remain>3.5) else "Reposo"
         self.refresh_history()
@@ -555,7 +558,7 @@ class Window(Q.QMainWindow):
         state = self.states.get(key)
         if not state: return
         for i in range(len(state.roles)):
-            self.curves.append(self.history_plot.plot(pen=pg.mkPen(COLORS[i%len(COLORS)],width=1.4),name=f"Eje {i}"))
+            self.curves.append(self.history_plot.plot(pen=pg.mkPen(COLORS[i%len(COLORS)],width=1.4),name=tr('Eje {0}', i)))
 
     def history_scale(self,index):
         extent = [100,10,2][index]
@@ -586,9 +589,9 @@ class Window(Q.QMainWindow):
         if not devices: return
         for k, roles in devices.items():
             if roles.count(ROLES[0]) != 1 or roles.count(ROLES[1]) != 1:
-                Q.QMessageBox.warning(self,APP,f"Asigna exactamente un eje X y uno Y en {self.states[k].alias}.")
+                Q.QMessageBox.warning(self,APP,tr('Asigna exactamente un eje X y uno Y en {0}.', self.states[k].alias))
                 return
-        reply = Q.QMessageBox.question(self,APP,"Confirma que las funciones de ejes corresponden a tus palancas.\nAl iniciar, deja ambos joysticks en reposo durante 10 segundos. Después sigue las instrucciones en pantalla.\n\n¿Comenzar?")
+        reply = Q.QMessageBox.question(self,APP,tr("Confirma que las funciones de ejes corresponden a tus palancas.\nAl iniciar, deja ambos joysticks en reposo durante 10 segundos. Después sigue las instrucciones en pantalla.\n\n¿Comenzar?"))
         if reply != Q.QMessageBox.StandardButton.Yes: return
         self.diagnostic = Diagnostic(time.monotonic(),devices)
         self.tabs.setCurrentIndex(0)
@@ -610,9 +613,9 @@ class Window(Q.QMainWindow):
         self.diagnostic = None
         self.progress.setValue(0)
         self.diag_status.setText(message)
-        self.diag_desc.setText("No se guardaron datos de esta prueba.")
+        self.diag_desc.setText(tr("No se guardaron datos de esta prueba."))
         self.unlock()
-        if self.demo: self.backend.mode = self.demo_control.currentText()
+        if self.demo: self.backend.mode = self.demo_control.currentData()
 
     def finish_diag(self):
         diagnostic = self.diagnostic
@@ -621,19 +624,19 @@ class Window(Q.QMainWindow):
         self.diag_time = datetime.now(timezone.utc).isoformat(timespec="seconds")
         self.result_meta = {k:(self.states[k].alias,self.states[k].snap.name,self.states[k].snap.guid,diagnostic.roles[k]) for k in self.results}
         self.unlock()
-        if self.demo: self.backend.mode = self.demo_control.currentText()
+        if self.demo: self.backend.mode = self.demo_control.currentData()
         self.progress.setValue(430)
-        self.diag_status.setText("Diagnóstico finalizado")
-        self.diag_desc.setText("Revisa los resultados y exporta el informe si lo necesitas.")
-        self.result_status.setText("Resultado de la prueba" + (" · SIMULADO" if self.demo else ""))
+        self.diag_status.setText(tr("Diagnóstico finalizado"))
+        self.diag_desc.setText(tr("Revisa los resultados y exporta el informe si lo necesitas."))
+        self.result_status.setText(tr("Resultado de la prueba") + (tr(" · SIMULADO") if self.demo else ""))
         self.result_table.setRowCount(sum(len(x) for x in self.results.values()))
         row=0
         for k,results in self.results.items():
             alias,name,guid,roles = self.result_meta[k]
             for i,r in enumerate(results):
-                for c,value in enumerate([f"{alias} (SDL {k})",i,roles[i],fmt(r.center_pct,True),fmt(r.jitter_pct),
+                for c,value in enumerate([f"{alias} (SDL {k})",i,tr(roles[i]),fmt(r.center_pct,True),fmt(r.jitter_pct),
                                           fmt(r.return_error_pct),fmt(r.max_abs_pct),fmt(r.deadzone_pct),fmt(r.low_pct,True),
-                                          fmt(r.high_pct,True),r.status]):
+                                          fmt(r.high_pct,True),translated_status(r.status)]):
                     set_cell(self.result_table,row,c,str(value), "#f4bd69" if c==10 and r.status!="Estable en prueba" else None)
                 row+=1
         self.apply_btn.setEnabled(True)
@@ -647,11 +650,11 @@ class Window(Q.QMainWindow):
             for i,r in enumerate(rows):
                 if r.deadzone_pct is not None:
                     self.cards[k].spins[i].setValue(r.deadzone_pct)
-        self.statusBar().showMessage("Umbrales visuales actualizados. No se modificó el hardware ni el juego; para salida virtual usa pestaña Corrección.")
+        self.statusBar().showMessage(tr("Umbrales visuales actualizados. No se modificó el hardware ni el juego; para salida virtual usa pestaña Corrección."))
         self.tabs.setCurrentIndex(0)
 
     def write_csv(self, filename, header, rows):
-        path,_ = Q.QFileDialog.getSaveFileName(self,"Guardar CSV",filename,"CSV (*.csv)")
+        path,_ = Q.QFileDialog.getSaveFileName(self,tr("Guardar CSV"),filename,"CSV (*.csv)")
         if not path: return
         if not path.lower().endswith(".csv"): path += ".csv"
         try:
@@ -659,14 +662,14 @@ class Window(Q.QMainWindow):
                 writer=csv.writer(f)
                 writer.writerow(header)
                 writer.writerows(rows)
-            self.statusBar().showMessage("CSV guardado: "+path,10000)
+            self.statusBar().showMessage(tr("CSV guardado: ")+path,10000)
         except (OSError, ValueError) as e:
-            Q.QMessageBox.critical(self,APP,"No se pudo guardar CSV: "+str(e))
+            Q.QMessageBox.critical(self,APP,tr("No se pudo guardar CSV: ")+str(e))
 
     def export_history(self):
         # Instantánea del búfer en memoria. Un registro por eje y muestra.
         if not any(s.history for s in self.states.values()):
-            Q.QMessageBox.information(self,APP,"Todavía no hay muestras."); return
+            Q.QMessageBox.information(self,APP,tr("Todavía no hay muestras.")); return
         rows = []
         for k,s in self.states.items():
             for _,timestamp,axes in s.history:
@@ -698,7 +701,7 @@ class Window(Q.QMainWindow):
         self.startup_panel.save_current()
         self.timer.stop()
         self.ui_timer.stop()
-        if self.correction.feeder:self.correction.stop("Cierre completo de StickTuner.")
+        if self.correction.feeder:self.correction.stop(tr("Cierre completo de StickTuner."))
         if self.backend:self.backend.close()
         self.tray_controller.hide()
 
@@ -706,11 +709,11 @@ class Window(Q.QMainWindow):
         saving_session=Q.QApplication.instance().isSavingSession()
         if not self.exiting and not saving_session and self.tray_controller.available and self.startup_panel.prefs.close_to_tray:
             self.startup_panel.save_current()
-            if self.diagnostic:self.cancel_diag("Diagnóstico cancelado por cierre de ventana.")
+            if self.diagnostic:self.cancel_diag(tr("Diagnóstico cancelado por cierre de ventana."))
             event.ignore();self.hide()
             if not self.tray_explained:
                 self.tray_explained=True
-                self.tray_controller.notify("La aplicación sigue funcionando. Para salir, usa el menú del icono de la bandeja.")
+                self.tray_controller.notify(tr("La aplicación sigue funcionando. Para salir, usa el menú del icono de la bandeja."))
             return
         self.shutdown()
         super().closeEvent(event)
@@ -718,12 +721,18 @@ class Window(Q.QMainWindow):
 
 def main():
     parser=argparse.ArgumentParser(description=APP)
-    parser.add_argument("--demo",action="store_true",help="Simula dos joysticks; no usa el hardware.")
-    parser.add_argument("--startup",action="store_true",help="Inicio automático de Windows.")
+    parser.add_argument("--demo",action="store_true",help=tr("Simula dos joysticks; no usa el hardware."))
+    parser.add_argument("--startup",action="store_true",help=tr("Inicio automático de Windows."))
     parser.add_argument("--smoke-test",action="store_true",help=argparse.SUPPRESS)
+    parser.add_argument("--language", choices=("es","en"), help="Override UI language for this run / Cambiar idioma para esta ejecución.")
     args=parser.parse_args()
+    set_language(args.language or load_language(config_dir()))
     app=Q.QApplication(sys.argv[:1])
     app.setApplicationName(APP)
+    qt_translator=QtCore.QTranslator(app)
+    if (args.language or load_language(config_dir()))=="es":
+        if qt_translator.load("qtbase_es",QtCore.QLibraryInfo.path(QtCore.QLibraryInfo.LibraryPath.TranslationsPath)):
+            app.installTranslator(qt_translator)
     app.setStyle("Fusion")
     app.setStyleSheet(STYLE)
     lock=None
@@ -733,24 +742,18 @@ def main():
             lock=QtCore.QLockFile(str(root/"instance.lock"))
             lock.setStaleLockTime(0)
             if not lock.tryLock(0):
-                if not args.startup:Q.QMessageBox.information(None,APP,"StickTuner ya está abierto. Revisa el icono de la bandeja.")
+                if not args.startup:Q.QMessageBox.information(None,APP,tr("StickTuner ya está abierto. Revisa el icono de la bandeja."))
                 return 0
         except OSError as e:
-            Q.QMessageBox.critical(None,APP,"No se pudo preparar la sesión local: "+str(e))
+            Q.QMessageBox.critical(None,APP,tr("No se pudo preparar la sesión local: ")+str(e))
             return 1
-    migration_messages=[]
-    if not (args.demo or args.smoke_test):
-        migration_messages=migrate_legacy(root,legacy_config_dir())
     window=Window(args.demo or args.smoke_test,started_by_windows=args.startup)
-    if migration_messages:
-        window.startup_panel.migration_notice.setText("\n".join(migration_messages))
-        window.startup_panel.migration_notice.show()
     app.aboutToQuit.connect(window.shutdown)
     app.setQuitOnLastWindowClosed(not window.tray_controller.available)
     if not (args.startup and window.startup_panel.prefs.start_hidden and window.tray_controller.available and not args.demo):
         window.show()
     else:
-        window.tray_controller.notify(window.startup_panel.status.text() or "StickTuner iniciado en la bandeja.")
+        window.tray_controller.notify(window.startup_panel.status.text() or tr("StickTuner iniciado en la bandeja."))
     if args.smoke_test:
         def validate():
             ok = len(window.states)==2 and len(window.cards)==2 and len(window.curves)==4

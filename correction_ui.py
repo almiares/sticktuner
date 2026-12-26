@@ -1,5 +1,6 @@
 """Panel de configuración y salida. Diagnóstico original permanece en señal física."""
 from pathlib import Path
+from i18n import tr
 import time
 from PySide6 import QtCore, QtGui, QtWidgets as Q
 from correction_core import AxisConfig,SlotConfig,NAMES,capture_centers,read_profile,save_profile,is_t16000
@@ -26,17 +27,17 @@ class SlotPanel(Q.QFrame):
         self.setSizePolicy(Q.QSizePolicy.Policy.Expanding,Q.QSizePolicy.Policy.Maximum)
         v=Q.QVBoxLayout(self);v.setContentsMargins(12,7,12,7);v.setSpacing(5)
         h=Q.QHBoxLayout()
-        h.addWidget(title(f"vJoy {id} · {'Izquierdo' if id==1 else 'Derecho'}"))
+        h.addWidget(title(f"vJoy {id} · {tr('Izquierdo') if id==1 else tr('Derecho')}"))
         h.addStretch()
-        h.addWidget(Q.QLabel("Origen físico"))
+        h.addWidget(Q.QLabel(tr("Origen físico")))
         self.device=Q.QComboBox();self.device.setMinimumWidth(210)
-        self.device.addItem("Selecciona una palanca",None)
+        self.device.addItem(tr("Selecciona una palanca"),None)
         h.addWidget(self.device)
         v.addLayout(h)
-        self.state=note("Selecciona un dispositivo. Identifica cada palanca en Monitor antes de conectar la salida.")
+        self.state=note(tr("Selecciona un dispositivo. Identifica cada palanca en Monitor antes de conectar la salida."))
         v.addWidget(self.state)
         t=Q.QTableWidget(4,9);self.table=t
-        t.setHorizontalHeaderLabels(["Eje vJoy","SDL","Físico","Salida","Centro","Deadzone","Ganancia","Curva","Invertir"])
+        t.setHorizontalHeaderLabels([tr("Eje vJoy"),"SDL",tr("Físico"),tr("Salida"),tr("Centro"),"Deadzone",tr("Ganancia"),tr("Curva"),tr("Invertir")])
         t.verticalHeader().hide();t.setAlternatingRowColors(True)
         t.setSelectionMode(Q.QAbstractItemView.SelectionMode.NoSelection)
         t.horizontalHeader().setSectionResizeMode(Q.QHeaderView.ResizeMode.Stretch)
@@ -44,29 +45,29 @@ class SlotPanel(Q.QFrame):
         t.setMinimumHeight(151);t.setMaximumHeight(158)
         self.fields=[]
         for i,name in enumerate(NAMES):
-            t.setItem(i,0,readonly(name))
-            src=Q.QSpinBox();src.setRange(0,31);src.setValue(i);src.setToolTip("Índice del eje físico SDL (consulta Monitor).")
+            t.setItem(i,0,readonly(tr(name)))
+            src=Q.QSpinBox();src.setRange(0,31);src.setValue(i);src.setToolTip(tr("Índice del eje físico SDL (consulta Monitor)."))
             t.setCellWidget(i,1,src)
             t.setItem(i,2,readonly("—"));t.setItem(i,3,readonly("—"))
             center=spin(-25,25,.1,2,0,"%")
             dz=spin(0,50,.1,2,0,"%")
             gain=spin(10,200,5,0,100,"%")
             curve=spin(.3,3,.1,2,1)
-            curve.setToolTip("1 = lineal, > 1 = suave cerca del centro, < 1 = más sensible.")
-            check=Q.QCheckBox("No");check.toggled.connect(lambda checked,w=check:w.setText("Sí" if checked else "No")); cb=Q.QWidget();ch=Q.QHBoxLayout(cb);ch.setContentsMargins(0,0,0,0);ch.addWidget(check,0,QtCore.Qt.AlignmentFlag.AlignCenter)
+            curve.setToolTip(tr("1 = lineal, > 1 = suave cerca del centro, < 1 = más sensible."))
+            check=Q.QCheckBox(tr("No"));check.toggled.connect(lambda checked,w=check:w.setText(tr("Sí") if checked else tr("No"))); cb=Q.QWidget();ch=Q.QHBoxLayout(cb);ch.setContentsMargins(0,0,0,0);ch.addWidget(check,0,QtCore.Qt.AlignmentFlag.AlignCenter)
             for col,w in enumerate((center,dz,gain,curve,cb),4):t.setCellWidget(i,col,w)
             if i==3: center.setEnabled(False);dz.setEnabled(False)
             self.fields.append((src,center,dz,gain,curve,check))
             t.setRowHeight(i,30)
         v.addWidget(t)
         controls=Q.QHBoxLayout()
-        self.center_btn=Q.QPushButton("Centrar X/Y/giro")
+        self.center_btn=Q.QPushButton(tr("Centrar X/Y/giro"))
         self.center_btn.clicked.connect(self.capture)
-        self.use_roles_btn=Q.QPushButton("Copiar ejes de Monitor")
+        self.use_roles_btn=Q.QPushButton(tr("Copiar ejes de Monitor"))
         self.use_roles_btn.clicked.connect(self.use_roles)
-        self.use_dz_btn=Q.QPushButton("Copiar DZ diagnóstico")
+        self.use_dz_btn=Q.QPushButton(tr("Copiar DZ diagnóstico"))
         self.use_dz_btn.clicked.connect(self.use_dz)
-        self.reset_btn=Q.QPushButton("Restablecer")
+        self.reset_btn=Q.QPushButton(tr("Restablecer"))
         self.reset_btn.clicked.connect(lambda:self.set_config(SlotConfig()))
         for w in (self.center_btn,self.use_roles_btn,self.use_dz_btn,self.reset_btn): controls.addWidget(w)
         controls.addStretch()
@@ -82,7 +83,7 @@ class SlotPanel(Q.QFrame):
     def refresh_devices(self):
         selected=self.selected()
         states=[(k,s) for k,s in self.owner.window.states.items() if s.connected and (is_t16000(s.snap.name) or self.owner.window.demo)]
-        options=[(None,"Selecciona una palanca")]+[(k,f"{s.alias} · SDL {k}") for k,s in states]
+        options=[(None,tr("Selecciona una palanca"))]+[(k,f"{s.alias} · SDL {k}") for k,s in states]
         prev=[(self.device.itemData(i),self.device.itemText(i)) for i in range(self.device.count())]
         if prev==options:return
         self.device.blockSignals(True)
@@ -106,36 +107,36 @@ class SlotPanel(Q.QFrame):
     def capture(self):
         s=self.source_state()
         if not s:
-            self.owner.message("Selecciona un joystick conectado.");return
+            self.owner.message(tr("Selecciona un joystick conectado."));return
         try:
             now=time.monotonic()
             samples=[a for t,_,a in s.history if now-t<=1.]
             centers=capture_centers(self.config(),samples)
             for i,val in enumerate(centers): self.fields[i][1].setValue(val*100)
-            self.owner.message(f"vJoy {self.id}: centro capturado. Slider sin cambios.",False)
+            self.owner.message(tr('vJoy {0}: centro capturado. Slider sin cambios.', self.id),False)
         except ValueError as e:self.owner.message(str(e))
 
     def use_roles(self):
         s=self.source_state()
         if not s:
-            self.owner.message("Selecciona un joystick conectado.");return
+            self.owner.message(tr("Selecciona un joystick conectado."));return
         from analysis_core import ROLES
         try:
             indexes=[s.roles.index(role) for role in ROLES[:4]]
             if any(s.roles.count(role)!=1 for role in ROLES[:4]): raise ValueError()
         except ValueError:
-            self.owner.message("Asigna X, Y, Giro y Deslizante exactamente una vez en Monitor.");return
+            self.owner.message(tr("Asigna X, Y, Giro y Deslizante exactamente una vez en Monitor."));return
         current=self.config()
         for i,index in enumerate(indexes):
             if current.axes[i].source!=index:
                 current.axes[i]=AxisConfig(index)
         self.set_config(current)
-        self.owner.message("Asignación copiada; se reiniciaron correcciones de ejes reasignados.",False)
+        self.owner.message(tr("Asignación copiada; se reiniciaron correcciones de ejes reasignados."),False)
 
     def use_dz(self):
         s=self.source_state();key=self.selected()
         if not s or key not in self.owner.window.results:
-            self.owner.message("Primero ejecuta un diagnóstico de esta palanca.");return
+            self.owner.message(tr("Primero ejecuta un diagnóstico de esta palanca."));return
         rows=self.owner.window.results[key]
         try:
             cfg=self.config();cfg.validate(len(s.snap.axes))
@@ -143,24 +144,24 @@ class SlotPanel(Q.QFrame):
             for c in cfg.axes[:3]:
                 r=rows[c.source]
                 if r.deadzone_pct is None or r.deadzone_pct>50:
-                    raise ValueError("Diagnóstico insuficiente o DZ superior a 50%. Revisa y repite.")
+                    raise ValueError(tr("Diagnóstico insuficiente o DZ superior a 50%. Revisa y repite."))
                 if not metadata[3][c.source].endswith("(centrado)"):
-                    raise ValueError("El eje no fue diagnosticado como centrado.")
+                    raise ValueError(tr("El eje no fue diagnosticado como centrado."))
             for i,c in enumerate(cfg.axes[:3]): self.fields[i][2].setValue(rows[c.source].deadzone_pct)
-            self.owner.message("DZ física copiada como punto de partida conservador; ajusta tras centrar.",False)
+            self.owner.message(tr("DZ física copiada como punto de partida conservador; ajusta tras centrar."),False)
         except (IndexError,ValueError) as e:self.owner.message(str(e))
 
     def update_preview(self,*_):
         s=self.source_state()
         cfg=self.config()
         if not s:
-            self.state.setText("Sin origen seleccionado.")
+            self.state.setText(tr("Sin origen seleccionado."))
             for i in range(4):
                 self.table.item(i,2).setText("—");self.table.item(i,3).setText("—")
             return
         try:
             result=cfg.transform(s.snap.axes)
-            self.state.setText(f"{s.snap.name} · ID SDL {s.snap.key} · Botones: {', '.join(map(str,s.snap.buttons)) or '—'} · POV: {s.snap.hats[0] if s.snap.hats else '—'}")
+            self.state.setText(tr('{0} · ID SDL {1} · Botones: {2} · POV: {3}', s.snap.name, s.snap.key, ', '.join(map(str, s.snap.buttons)) or '—', s.snap.hats[0] if s.snap.hats else '—'))
             for i,(c,v) in enumerate(zip(cfg.axes,result)):
                 self.table.item(i,2).setText(f"{s.snap.axes[c.source]*100:+.2f}%")
                 item=self.table.item(i,3);item.setText(f"{v*100:+.2f}%")
@@ -184,14 +185,14 @@ class CorrectionPanel(Q.QWidget):
         self.dll_path=None
         layout=Q.QVBoxLayout(self);layout.setContentsMargins(8,8,8,8);layout.setSpacing(7)
         h=Q.QHBoxLayout()
-        self.indicator=title("● CORRECCIÓN EN VISTA PREVIA")
+        self.indicator=title(tr("● CORRECCIÓN EN VISTA PREVIA"))
         self.indicator.setStyleSheet("color:#f4bd69;font-weight:700;")
         h.addWidget(self.indicator,1)
-        self.load=Q.QPushButton("Cargar perfil JSON");self.load.clicked.connect(self.load_profile)
-        self.save=Q.QPushButton("Guardar perfil JSON");self.save.clicked.connect(self.save_profile)
+        self.load=Q.QPushButton(tr("Cargar perfil JSON"));self.load.clicked.connect(self.load_profile)
+        self.save=Q.QPushButton(tr("Guardar perfil JSON"));self.save.clicked.connect(self.save_profile)
         h.addWidget(self.load);h.addWidget(self.save)
         layout.addLayout(h)
-        layout.addWidget(note("La salida se calcula aunque vJoy esté desactivado. Curva 1 = lineal; >1 suaviza el centro; <1 aumenta sensibilidad. Ganancia 100% = normal. Slider se procesa sin centrado ni DZ. Los perfiles no vinculan automáticamente dos dispositivos idénticos."))
+        layout.addWidget(note(tr("La salida se calcula aunque vJoy esté desactivado. Curva 1 = lineal; >1 suaviza el centro; <1 aumenta sensibilidad. Ganancia 100% = normal. Slider se procesa sin centrado ni DZ. Los perfiles no vinculan automáticamente dos dispositivos idénticos.")))
         scroll=Q.QScrollArea();scroll.setWidgetResizable(True)
         body=Q.QWidget();bl=Q.QVBoxLayout(body);bl.setContentsMargins(0,0,0,0)
         self.slots=[SlotPanel(1,self),SlotPanel(2,self)]
@@ -199,17 +200,17 @@ class CorrectionPanel(Q.QWidget):
         bl.addStretch()
         scroll.setWidget(body);layout.addWidget(scroll,1)
         h=Q.QHBoxLayout()
-        self.dll_btn=Q.QPushButton("Elegir DLL x64")
+        self.dll_btn=Q.QPushButton(tr("Elegir DLL x64"))
         self.dll_btn.clicked.connect(self.select_dll)
-        self.verify_btn=Q.QPushButton("Verificar vJoy 1 y 2")
+        self.verify_btn=Q.QPushButton(tr("Verificar vJoy 1 y 2"))
         self.verify_btn.clicked.connect(self.verify)
-        self.start_btn=Q.QPushButton("Activar salida virtual")
+        self.start_btn=Q.QPushButton(tr("Activar salida virtual"))
         self.start_btn.setObjectName("primary");self.start_btn.clicked.connect(self.activate)
-        self.stop_btn=Q.QPushButton("Detener salida");self.stop_btn.clicked.connect(lambda:self.stop("Salida detenida por el usuario."))
+        self.stop_btn=Q.QPushButton(tr("Detener salida"));self.stop_btn.clicked.connect(lambda:self.stop(tr("Salida detenida por el usuario.")))
         self.stop_btn.setEnabled(False)
         h.addWidget(self.dll_btn);h.addWidget(self.verify_btn);h.addStretch();h.addWidget(self.start_btn);h.addWidget(self.stop_btn)
         layout.addLayout(h)
-        self.message_label=note("Configura vJoy 1 y 2: X, Y, Rz, Slider; 16 botones; 1 POV continuo. La salida exige hardware real.")
+        self.message_label=note(tr("Configura vJoy 1 y 2: X, Y, Rz, Slider; 16 botones; 1 POV continuo. La salida exige hardware real."))
         layout.addWidget(self.message_label)
         self.refresh()
 
@@ -219,44 +220,44 @@ class CorrectionPanel(Q.QWidget):
         self.window.statusBar().showMessage(text,8000)
 
     def select_dll(self):
-        path,_=Q.QFileDialog.getOpenFileName(self,"Selecciona vJoyInterface.dll x64 instalado",self.dll_path or installed_dll() or "","DLL (vJoyInterface.dll)")
+        path,_=Q.QFileDialog.getOpenFileName(self,tr("Selecciona vJoyInterface.dll x64 instalado"),self.dll_path or installed_dll() or "","DLL (vJoyInterface.dll)")
         if path:
-            self.dll_path=str(Path(path).resolve());self.message("DLL seleccionada: "+path,False)
+            self.dll_path=str(Path(path).resolve());self.message(tr("DLL seleccionada: ")+path,False)
             if hasattr(self.window,"startup_panel"):self.window.startup_panel.user_changed()
 
     def api(self):
         path=self.dll_path or installed_dll()
-        if not path: raise VJoyError("No se encontró vJoyInterface.dll x64. Instala vJoy y elige el DLL instalado.")
+        if not path: raise VJoyError(tr("No se encontró vJoyInterface.dll x64. Instala vJoy y elige el DLL instalado."))
         return VJoyAPI(path)
 
     def verify(self):
         try:
             api=self.api()
             for i in (1,2):api.describe(i)
-            self.message("vJoy 1 y 2 disponibles, ejes/botones/POV verificados. No se emitieron señales.",False)
+            self.message(tr("vJoy 1 y 2 disponibles, ejes/botones/POV verificados. No se emitieron señales."),False)
         except Exception as e:self.message(str(e))
 
     def activate(self,automatic=False):
         if self.window.demo or self.window.diagnostic or self.feeder:return False
         try:
             sources=[s.source_state() for s in self.slots]
-            if any(s is None or not is_t16000(s.snap.name) for s in sources):raise ValueError("Selecciona ambos T.16000M físicos.")
+            if any(s is None or not is_t16000(s.snap.name) for s in sources):raise ValueError(tr("Selecciona ambos T.16000M físicos."))
             ids=[s.snap.key for s in sources]
-            if len(set(ids))!=2:raise ValueError("Selecciona dos palancas físicas distintas.")
+            if len(set(ids))!=2:raise ValueError(tr("Selecciona dos palancas físicas distintas."))
             configs=[s.config() for s in self.slots]
             for c,s in zip(configs,sources):c.validate(len(s.snap.axes))
             if automatic:
                 if not hasattr(self.window,"startup_panel") or not self.window.startup_panel.may_auto_activate(ids):
-                    raise ValueError("La identidad de los dos orígenes no permite activación automática.")
+                    raise ValueError(tr("La identidad de los dos orígenes no permite activación automática."))
             else:
-                confirm=Q.QMessageBox.question(self,"Activar salida vJoy","Se emitirán ejes, botones y POV hacia vJoy 1 y 2.\nConfirma las palancas izquierda/derecha y sus ejes.\nCierra el juego o deja la nave en un estado seguro para la configuración.\n¿Activar?")
+                confirm=Q.QMessageBox.question(self,tr("Activar salida vJoy"),tr("Se emitirán ejes, botones y POV hacia vJoy 1 y 2.\nConfirma las palancas izquierda/derecha y sus ejes.\nCierra el juego o deja el simulador en un estado seguro para la configuración.\n¿Activar?"))
                 if confirm!=Q.QMessageBox.StandardButton.Yes:return False
             feeder=Feeder(self.api());feeder.start()
             self.feeder=feeder;self.mapping=ids;self.frozen=configs
             self.lock(True)
-            self.indicator.setText("● SALIDA VIRTUAL ACTIVA · vJoy 1 y 2")
+            self.indicator.setText(tr("● SALIDA VIRTUAL ACTIVA · vJoy 1 y 2"))
             self.indicator.setStyleSheet("color:#77e4b1;font-weight:700")
-            self.message("Salida activa. Configura Star Citizen y JoyToKey con los vJoy, no los dispositivos físicos.",False)
+            self.message(tr("Salida activa. Configura tus juegos y herramientas de asignación de controles con los vJoy, no los dispositivos físicos. Si necesitas ocultar los físicos, utiliza HidHide por separado."),False)
             self.feed()
             if self.feeder and hasattr(self.window,"startup_panel"):self.window.startup_panel.output_activated()
             if hasattr(self.window,"tray_controller"):self.window.tray_controller.update()
@@ -278,9 +279,9 @@ class CorrectionPanel(Q.QWidget):
             self.feeder=None
         self.mapping=[];self.frozen=[]
         self.lock(False)
-        self.indicator.setText("● CORRECCIÓN EN VISTA PREVIA")
+        self.indicator.setText(tr("● CORRECCIÓN EN VISTA PREVIA"))
         self.indicator.setStyleSheet("color:#f4bd69;font-weight:700")
-        self.message(reason+(" · "+", ".join(warnings)+". Comprueba joy.cpl." if warnings else ""),bool(warnings))
+        self.message(reason+(" · "+", ".join(warnings)+tr(". Comprueba joy.cpl.") if warnings else ""),bool(warnings))
         if hasattr(self.window,"startup_panel"):self.window.startup_panel.cancel_pending()
         if hasattr(self.window,"tray_controller"):
             self.window.tray_controller.update()
@@ -293,10 +294,10 @@ class CorrectionPanel(Q.QWidget):
             for i,(key,cfg) in enumerate(zip(self.mapping,self.frozen),1):
                 s=self.window.states.get(key)
                 if s is None or not s.connected or not is_t16000(s.snap.name):
-                    raise VJoyError("Se desconectó o cambió un origen físico. No se reconectará automáticamente.")
+                    raise VJoyError(tr("Se desconectó o cambió un origen físico. No se reconectará automáticamente."))
                 pending.append((i,cfg.transform(s.snap.axes),s.snap.buttons,s.snap.hats[0] if s.snap.hats else (0,0)))
             for args in pending:self.feeder.send(*args)
-        except Exception as e:self.stop("Salida detenida: "+str(e))
+        except Exception as e:self.stop(tr("Salida detenida: ")+str(e))
 
     def refresh(self):
         for s in self.slots:s.refresh_devices();s.update_preview()
@@ -305,23 +306,23 @@ class CorrectionPanel(Q.QWidget):
         self.dll_btn.setEnabled(not self.feeder)
 
     def save_profile(self):
-        path,_=Q.QFileDialog.getSaveFileName(self,"Guardar perfil de ambos joysticks",str(Path.home()/"sticktuner_perfil.json"),"Perfil JSON (*.json)")
+        path,_=Q.QFileDialog.getSaveFileName(self,tr("Guardar perfil de ambos joysticks"),str(Path.home()/"sticktuner_perfil.json"),tr("Perfil JSON (*.json)"))
         if not path:return
         if not path.lower().endswith(".json"):path+=".json"
         try:
             if self.feeder:configs=self.frozen
             else:configs=[s.config() for s in self.slots]
-            save_profile(path,configs);self.message("Perfil guardado: "+path,False)
+            save_profile(path,configs);self.message(tr("Perfil guardado: ")+path,False)
             if hasattr(self.window,"startup_panel"):self.window.startup_panel.save_current()
         except (ValueError,OSError) as e:self.message(str(e))
 
     def load_profile(self):
         if self.feeder:return
-        path,_=Q.QFileDialog.getOpenFileName(self,"Cargar perfil",str(Path.home()),"Perfil JSON (*.json)")
+        path,_=Q.QFileDialog.getOpenFileName(self,tr("Cargar perfil"),str(Path.home()),tr("Perfil JSON (*.json)"))
         if not path:return
         try:
             configs=read_profile(path)
             for s,c in zip(self.slots,configs):s.set_config(c)
-            self.message("Perfil cargado. Selecciona manualmente las palancas correctas antes de activar.",False)
+            self.message(tr("Perfil cargado. Selecciona manualmente las palancas correctas antes de activar."),False)
             if hasattr(self.window,"startup_panel"):self.window.startup_panel.user_changed()
         except (ValueError,OSError,TypeError) as e:self.message(str(e))

@@ -1,49 +1,17 @@
-# StickTuner · v2.1.0
+# StickTuner · v2.2.0
 
 [English](README.md) | Español
 Aplicación local para Windows 11 escrita en Python 3.12, Pygame/SDL2, PySide6,
 PyQtGraph y NumPy. Diseñada para dos Thrustmaster T.16000M, con soporte de otros
 joysticks que SDL detecte.
 
-## Migrar desde HOSAS Monitor
+## Actualizar StickTuner
 
-StickTuner v2.1.0 conserva el motor de HOSAS Monitor v2.1. Esta edición cambia
-la identidad de la aplicación, el icono, la ruta de configuración y el EXE.
-La aplicación anterior queda como respaldo.
-
-1. En HOSAS Monitor guarda un perfil JSON de respaldo en Corrección / vJoy.
-   Si utilizas v2.1, desmarca **Iniciar con Windows**, guarda preferencias y
-   pulsa **Guardar configuración de inicio ahora**. Sal completamente desde
-   la bandeja (la X no basta); no dejes ambos programas ejecutándose.
-2. Extrae este ZIP a una carpeta independiente y ejecuta `generar_exe.bat`.
-   Conserva toda la carpeta `dist\StickTuner` y ubícala en su ruta definitiva.
-3. En HidHide, pestaña **Applications**, agrega la ruta completa del nuevo
-   `StickTuner.exe`. Conserva la entrada anterior como respaldo. En **Devices**,
-   conserva ocultos los joysticks físicos y visibles los dispositivos vJoy.
-4. Ejecuta StickTuner en modo normal (no simulación). Si existen los archivos de
-   HOSAS Monitor v2.1 y no hay configuración propia de StickTuner, importa los
-   parámetros y las preferencias compatibles, incluida la última sesión y las
-   identidades cuando estén disponibles. No modifica la carpeta de HOSAS Monitor.
-   Si la migración no está disponible (p. ej. v2.0), carga tu perfil JSON anterior
-   con **Cargar perfil JSON**. También puedes usar esa opción si ya tienes una
-   sesión propia y deseas importar el respaldo manualmente.
-5. Revisa los orígenes izquierdo/derecho y confirma los centros, las deadzones y
-   el movimiento de los ejes, botones y POV. Activa vJoy manualmente y verifica
-   ambos dispositivos en `joy.cpl`, JoyToKey y Star Citizen. Conserva los IDs de
-   vJoy 1 y 2; no necesitas reinstalar sus controladores.
-6. En **Inicio y bandeja**, guarda la configuración de inicio. La migración no
-   habilita el inicio automático ni la activación automática de vJoy. Una vez
-   conforme, activa las opciones que quieras, guarda preferencias y reinicia
-   Windows para comprobar su funcionamiento. No habilites los dos programas al
-   iniciar la sesión.
-7. Cierra con X y comprueba que la salida sigue funcionando; desde el icono de
-   StickTuner elige **Salir completamente** y verifica que se libera vJoy.
-
-### Volver a la versión anterior
-Deshabilita el inicio automático de StickTuner en **Inicio y bandeja**,
-guarda preferencias y sal completamente. Vuelve a abrir HOSAS Monitor
-y habilita allí las preferencias de inicio que utilizabas. Sus archivos
-originales y su autorización de HidHide permanecen intactos.
+1. Guarda un respaldo del perfil JSON y sal completamente desde la bandeja.
+2. Descarga `StickTuner-Windows-x64.zip` de [Releases](https://github.com/almiares/sticktuner/releases/latest) y extrae la carpeta completa. Puedes conservar la misma ruta del ejecutable para no cambiar el inicio automático ni HidHide.
+3. Las preferencias y la última sesión de StickTuner permanecen en `%LOCALAPPDATA%\StickTuner` y no se sobrescriben durante la actualización.
+4. Si cambias la ruta del EXE, actualiza la autorización en HidHide y guarda de nuevo las preferencias de inicio.
+5. Verifica los lados, ejes, centros, deadzones y salida virtual antes de jugar.
 
 ## Inicio automático y bandeja (v2.1.0)
 
@@ -95,7 +63,35 @@ y libera el controlador. La app evita abrir una segunda instancia para no
 competir por los mismos dispositivos. La activación automática está destinada
 a uso voluntario: verifica el perfil y el estado de la nave antes de usarlo.
 
+## Idioma (v2.2.0)
+Entra en **Inicio y bandeja → Idioma / Language**, selecciona Español o English
+y después elige **Salir completamente** desde la bandeja; vuelve a abrir
+StickTuner para aplicar el idioma. Se guarda en `%LOCALAPPDATA%\StickTuner\language.json`.
+No se modifica el perfil, el emparejamiento de ejes, el formato CSV ni el registro
+de inicio. El cambio no reinicia automáticamente la aplicación ni detiene por
+sí mismo la salida vJoy. Los mensajes del sistema o de drivers pueden seguir
+el idioma de Windows o de Qt.
+
+## HidHide (opcional)
+HidHide es un controlador y herramienta de configuración externos; no se
+distribuye ni se configura automáticamente con StickTuner. Permite evitar que
+los juegos reciban simultáneamente el joystick físico y el virtual.
+1. En Configuration Client → **Applications**, autoriza la ruta exacta de
+   `StickTuner.exe` (o el Python que ejecuta el código fuente).
+2. En **Devices**, selecciona solo las palancas físicas que deseas ocultar;
+   deja visibles vJoy 1 y 2, y activa el ocultamiento.
+3. Reinicia las aplicaciones afectadas cuando corresponda. Comprueba que
+   StickTuner sigue leyendo los físicos y que los virtuales responden en
+   `joy.cpl`. Reasigna el juego a los vJoy tras respaldar los bindings.
+
 ## Inicio rápido (Windows 11)
+
+Descarga `StickTuner-Windows-x64.zip` desde [Releases](https://github.com/almiares/sticktuner/releases/latest).
+Extrae la carpeta completa `StickTuner` y ejecuta `StickTuner.exe`.
+No necesitas instalar Python. El ejecutable no está firmado digitalmente.
+vJoy y HidHide se instalan por separado cuando los necesites.
+
+### Ejecutar desde el código fuente
 1. Extrae el ZIP a una carpeta de tu PC; no ejecutes los BAT desde el ZIP.
 2. Instala Python 3.12 **de 64 bits** desde https://www.python.org/downloads/
    (incluye el lanzador `py`; selecciona la opción de añadir Python a PATH).
@@ -166,13 +162,13 @@ Son indicadores orientativos, no tolerancias oficiales de Thrustmaster. La DZ
 sugerida es conservadora: si tocaste una palanca durante la medición, puede quedar
 sobrestimada. Repite varias veces y compara. El programa no distingue por sí solo
 un sensor defectuoso de una mano encima del joystick o de calibración del driver.
-Si el eje está estable pero Star Citizen sigue moviendo la nave, revisa bindings,
+Si el eje está estable pero el juego sigue recibiendo movimiento, revisa bindings,
 inversión, zona muerta, curvas y perfiles del juego.
 
 Ejemplo: centro +1,20%, jitter 0,40%, pico observado 1,80% → DZ sugerida 2,30%.
 Puedes elegir “Usar DZ solo en monitor” para ver los umbrales visuales recomendados.
 **No se aplica ningún valor a Windows, al hardware ni al juego.** Si quieres
-configurarlo en Star Citizen, comprueba cómo representa la zona muerta el juego
+configurarlo en tu juego o simulador, comprueba cómo representa la zona muerta el juego
 (porcentaje/normalizado) y las opciones disponibles por dispositivo y eje.
 
 ## Nuevo en v2.0: corrección en tiempo real
@@ -258,30 +254,30 @@ Si el controlador falla o hay cierre forzado no se puede garantizar la
 neutralización; comprueba joy.cpl y desconecta los bindings virtuales si procede.
 El centro del slider virtual no implica necesariamente acelerador cero en el juego.
 
-### Star Citizen y JoyToKey
+### Juegos, simuladores y herramientas de asignación
 
 - Respalda antes tus perfiles/bindings. Inicia StickTuner y activa la salida
-  antes de abrir Star Citizen o JoyToKey para identificar los vJoy.
-- En Star Citizen vuelve a asignar los ejes y botones de los vJoy 1/2,
+  antes de abrir el juego o la herramienta de asignación para identificar los vJoy.
+- En el juego vuelve a asignar los ejes y botones de los vJoy 1/2,
   moviendo una palanca a la vez. Quita las asignaciones físicas duplicadas
   (solo las que efectivamente se reemplacen). La numeración que usa el juego
   puede diferir de la ID vJoy. Si no quieres doble deadzone, ajusta la del juego
   una vez comprobada la de la app.
-- En JoyToKey identifica los dos vJoy en sus opciones de dispositivos,
+- En tu herramienta de asignación (p. ej., JoyToKey), identifica los dos vJoy en sus opciones de dispositivos,
   y asigna las teclas al vJoy correspondiente (los 16 botones y POV pasan sin
   modificación). Desactiva los mappings duplicados de las palancas físicas.
-  Si usas ejes como teclas, conserva o ajusta el umbral digital en JoyToKey:
+  Si usas ejes como teclas, conserva o ajusta el umbral digital de la herramienta:
   es distinto de la deadzone de entrada de StickTuner.
 - StickTuner no oculta dispositivos físicos ni altera los perfiles de
   ninguna aplicación. Si el juego detecta ambos durante la asignación,
   revisa manualmente el número de joystick. Si necesitas filtrado de
   dispositivos hacia aplicaciones, conviene configurarlo aparte y verificar
   que StickTuner conserve acceso físico; no es parte de esta versión.
-- Verifica primero en Windows, luego JoyToKey, y finalmente en un lugar
-  seguro de Star Citizen. La exacta detección y compatibilidad dependen
+- Verifica primero en Windows, luego la herramienta de asignación, y finalmente en un lugar
+  seguro del juego o simulador. La exacta detección y compatibilidad dependen
   de tu hardware, driver, versión del sistema y juego.
 
-**Validación:** esta edición conserva el motor anterior y añade pruebas unitarias de migración y registro de inicio. El script de construcción ejecuta las pruebas unitarias, las pruebas GUI simuladas y una prueba de apertura del EXE. La compilación y la integración con vJoy/HidHide y los joysticks reales requieren Windows; no se han verificado en este entorno.
+**Validación:** esta edición incluye pruebas unitarias de restauración de sesión y registro de inicio. El script de construcción ejecuta las pruebas unitarias, las pruebas GUI simuladas y una prueba de apertura del EXE. La compilación y la integración con vJoy/HidHide y los joysticks reales requieren Windows; comprueba la compatibilidad con tus dispositivos.
 Referencia del SDK: https://github.com/shauleiz/vJoy/blob/master/SDK/inc/vjoyinterface.h
 
 ## Historial y archivos CSV
@@ -309,7 +305,7 @@ firmado digitalmente; Windows podría mostrar una advertencia.
 Se eligió `--onedir` por arranque y depuración más sencillos. Si prefieres un único
 archivo, reemplaza `--onedir` por `--onefile` y lo encontrarás en
 `dist\StickTuner.exe`; conserva la opción `--windowed` para no abrir consola.
-No es posible generar el ejecutable nativo Windows desde un host Linux con PyInstaller. Puedes reutilizar Python 3.12 ya instalado; no reinstales Python. Sigue la sección de migración para autorizar el nuevo ejecutable en HidHide.
+No es posible generar el ejecutable nativo Windows desde un host Linux con PyInstaller. Puedes reutilizar Python 3.12 ya instalado; no reinstales Python. Sigue la sección de actualización para autorizar el nuevo ejecutable en HidHide.
 
 ## Solución de problemas
 - En Windows pulsa Win+R, escribe `joy.cpl` y comprueba que detecta ambas palancas.
