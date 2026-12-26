@@ -1,0 +1,22 @@
+# Python / entornos locales
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# PyInstaller / binarios
+build/
+dist/
+*.spec
+*.exe
+# Configuración local y exportaciones (no publicar)
+preferences.json
+last_session.json
+instance.lock
+*.csv
+*perfil*.json
+# IDE / sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
