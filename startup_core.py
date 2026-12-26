@@ -1,6 +1,7 @@
 """Preferencias locales, último perfil, identificación física conservadora y autorun opt-in."""
 from dataclasses import dataclass, asdict
 from pathlib import Path
+from i18n import tr
 import json, os, subprocess, sys, tempfile, re
 from correction_core import profile_payload, parse_profile, is_t16000
 
@@ -33,7 +34,7 @@ def atomic_json(path, value):
 
 def read_json(path):
     p=Path(path)
-    if p.stat().st_size>131072:raise ValueError("Archivo de configuración demasiado grande.")
+    if p.stat().st_size>131072:raise ValueError(tr("Archivo de configuración demasiado grande."))
     return json.loads(p.read_text(encoding="utf-8"))
 
 @dataclass
@@ -49,11 +50,11 @@ class Preferences:
         try:d=read_json(path)
         except FileNotFoundError:return cls()
         if not isinstance(d,dict) or d.get("version")!=1:
-            raise ValueError("Preferencias no compatibles.")
+            raise ValueError(tr("Preferencias no compatibles."))
         defaults=cls()
         for k in asdict(defaults):
             v=d.get(k,getattr(defaults,k))
-            if type(v) is not bool:raise ValueError(f"Preferencia inválida: {k}.")
+            if type(v) is not bool:raise ValueError(tr('Preferencia inválida: {0}.', k))
             setattr(defaults,k,v)
         return defaults
 
@@ -69,12 +70,12 @@ class Session:
     def validate(self):
         profile_payload(self.configs)
         if not isinstance(self.identities,list) or len(self.identities)!=2:
-            raise ValueError("Se requieren dos identificadores físicos.")
+            raise ValueError(tr("Se requieren dos identificadores físicos."))
         for identity in self.identities:
             if identity is not None and (not isinstance(identity,str) or not IDENTITY_RE.fullmatch(identity)):
-                raise ValueError("Identidad de joystick inválida.")
+                raise ValueError(tr("Identidad de joystick inválida."))
         if self.dll_path is not None and (not isinstance(self.dll_path,str) or len(self.dll_path)>2048 or not Path(self.dll_path).is_absolute()):
-            raise ValueError("Ruta SDK inválida.")
+            raise ValueError(tr("Ruta SDK inválida."))
 
     def save(self,path):
         self.validate()
@@ -84,7 +85,7 @@ class Session:
     def load(cls,path):
         try:d=read_json(path)
         except FileNotFoundError:return None
-        if not isinstance(d,dict) or d.get("version")!=1:raise ValueError("Sesión no compatible.")
+        if not isinstance(d,dict) or d.get("version")!=1:raise ValueError(tr("Sesión no compatible."))
         s=cls(parse_profile(d.get("profile")),d.get("identities"),d.get("dll_path"))
         s.validate();return s
 
@@ -107,21 +108,21 @@ def migrate_legacy(root, legacy_root):
     try:
         prefs=Preferences.load(old_pref)
     except (ValueError,OSError,TypeError) as e:
-        messages.append("No se importaron las preferencias anteriores: "+str(e))
+        messages.append(tr("No se importaron las preferencias anteriores: ")+str(e))
     try:
         old=Session.load(old_session)
         if old is not None:
             old.save(session)
-            messages.append("Última sesión de HOSAS Monitor importada. Verifica los lados y ejes antes de activar vJoy.")
+            messages.append(tr("Última sesión de HOSAS Monitor importada. Verifica los lados y ejes antes de activar vJoy."))
     except (ValueError,OSError,TypeError) as e:
-        messages.append("No se importó la última sesión anterior: "+str(e))
+        messages.append(tr("No se importó la última sesión anterior: ")+str(e))
     prefs.autostart=False
     prefs.auto_output=False
     try:
         prefs.save(pref)
     except (ValueError,OSError,TypeError) as e:
-        messages.append("No se guardaron las preferencias nuevas: "+str(e))
-    messages.append("El inicio automático y la activación automática no se transfieren. Desactiva el inicio de HOSAS Monitor y vuelve a habilitar estas opciones en StickTuner tras probarlo.")
+        messages.append(tr("No se guardaron las preferencias nuevas: ")+str(e))
+    messages.append(tr("El inicio automático y la activación automática no se transfieren. Desactiva el inicio de HOSAS Monitor y vuelve a habilitar estas opciones en StickTuner tras probarlo."))
     return messages
 
 def legacy_startup_registered():
@@ -168,7 +169,7 @@ def registered_startup():
 
 def set_startup(enabled):
     if os.name!="nt":
-        if enabled:raise OSError("El inicio automático solo está disponible en Windows.")
+        if enabled:raise OSError(tr("El inicio automático solo está disponible en Windows."))
         return
     import winreg
     if enabled:

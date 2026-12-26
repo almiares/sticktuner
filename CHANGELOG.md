@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 — Candidata / Candidate
+- Interfaz en español e inglés, con selector de idioma persistente.
+- Indicaciones genéricas para juegos y simuladores.
+- Documentación ampliada sobre HidHide.
+- Los formatos JSON y CSV y el motor de corrección permanecen compatibles.
+- Pruebas automatizadas de idioma y arranque en ambos idiomas.
+
 ## 2.1.0 — StickTuner
 - Nueva identidad: StickTuner, icono propio y ejecutable StickTuner.exe.
 - Ajustes locales independientes de HOSAS Monitor.

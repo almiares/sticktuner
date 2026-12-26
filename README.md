@@ -1,6 +1,6 @@
 # StickTuner
 
-**Joystick drift detection, calibration and virtual axis correction for Windows 11.**
+**Joystick drift detection, calibration and virtual axis correction for Windows 11, with optional vJoy and HidHide integration.**
 
 English | [Español — guía completa](README.es.md)
 
@@ -14,8 +14,10 @@ StickTuner is a local desktop utility designed for dual Thrustmaster T.16000M jo
 - JSON profiles, last-session restoration and conservative physical device matching.
 - Optional Windows login startup, opt-in automatic virtual output and system tray operation.
 - Simulation mode for inspection without physical joysticks.
+- English and Spanish interface (v2.2.0), with a persistent language selector.
+- Compatible with the optional HidHide device filter to prevent duplicate physical/virtual input in games.
 
-**v2.1.0** preserves the HOSAS Monitor v2.1 calibration and correction engine under a new name. The maintainer confirmed Windows operation with the dual T.16000M setup. Other hardware and driver combinations may need manual adjustment.
+**v2.2.0** (candidate) adds localization and game-neutral guidance. The stable **v2.1.0** release preserves the HOSAS Monitor v2.1 calibration and correction engine under a new name. The maintainer confirmed Windows operation with the dual T.16000M setup. Other hardware and driver combinations may need manual adjustment.
 
 ## Quick start
 
@@ -27,7 +29,18 @@ StickTuner is a local desktop utility designed for dual Thrustmaster T.16000M jo
 
 Monitoring requires no virtual joystick driver. To use corrected outputs, install a compatible vJoy driver separately and configure device IDs 1 and 2 with X, Y, Rz and Slider, 16 buttons and one continuous POV. See the [Spanish setup guide](README.es.md) for details.
 
-If using HidHide, authorize the exact new `StickTuner.exe` path, hide the physical joysticks from the game only as appropriate, and leave vJoy visible. Configure Star Citizen and JoyToKey to use the virtual devices; check both outputs in `joy.cpl` first. Do not run HOSAS Monitor and StickTuner simultaneously.
+### Optional HidHide setup
+HidHide is a separate Windows driver/configuration utility, not bundled with StickTuner. It can prevent games or mapping utilities from reading both a physical and virtual joystick at once.
+
+1. In HidHide Configuration Client → **Applications**, add the exact `StickTuner.exe` path (or the Python executable used to run the source).
+2. In **Devices**, select only the physical joysticks to hide; keep vJoy devices visible. Enable device hiding.
+3. Restart affected applications when needed, confirm StickTuner can read both physical joysticks, and verify the virtual devices in `joy.cpl`.
+4. Bind your game/simulator or input mapping utility to vJoy 1 and 2. Remove duplicate physical bindings only after backing up your profiles.
+
+Do not run HOSAS Monitor and StickTuner simultaneously. Do not hide or allowlist unrelated devices or applications indiscriminately.
+
+### Language
+Open **Startup & tray → Language / Idioma**. Select Español or English, then use **Exit completely** from the tray and reopen the app. Language is stored separately; axis profiles, device mapping and CSV schema are unchanged. Changing language does not automatically stop virtual output or restart the app. Standard system/driver messages may follow Windows or the installed Qt translations.
 
 ## Migrating from HOSAS Monitor
 
@@ -52,6 +65,6 @@ StickTuner runs locally; it has no account requirement or telemetry. It does not
 
 ## License
 
-The StickTuner source code is provided under the [MIT License](LICENSE). Dependencies, Qt/PySide6, and external drivers are separately licensed by their respective owners. StickTuner is independent of Thrustmaster, Star Citizen, JoyToKey, vJoy and HidHide.
+The StickTuner source code is provided under the [MIT License](LICENSE). Dependencies, Qt/PySide6, and external drivers are separately licensed by their respective owners. StickTuner is independent of Thrustmaster, games, mapping utilities, vJoy and HidHide.
 
 [Detailed Spanish documentation](README.es.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/almiares/sticktuner/issues)

@@ -1,4 +1,5 @@
 """Lectura local de SDL. No escribe en el dispositivo ni emula entradas."""
+from i18n import tr
 import math
 from dataclasses import dataclass
 import time
@@ -94,7 +95,7 @@ class DemoBackend:
                 z = math.sin(t * 2.2 + index)
             else:
                 x, y, z = .001 * math.sin(t*23), -.002, .025 * index + .004 * math.sin(t*14)
-            result.append(Snapshot(index, f"T.16000M simulado {index+1}", "SIMULADO",
+            result.append(Snapshot(index, tr('T.16000M simulado {0}', index + 1), "SIMULADO",
                                    (x, y, z, math.sin(t*.2)), (1,) if self.mode == "Movimiento" else (), ((1,1),) if self.mode == "Movimiento" else ((0,0),)))
         return result
     def close(self):

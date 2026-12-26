@@ -1,4 +1,4 @@
-# StickTuner · v2.1.0
+# StickTuner · v2.2.0 (candidata)
 
 [English](README.md) | Español
 Aplicación local para Windows 11 escrita en Python 3.12, Pygame/SDL2, PySide6,
@@ -29,7 +29,7 @@ La aplicación anterior queda como respaldo.
    sesión propia y deseas importar el respaldo manualmente.
 5. Revisa los orígenes izquierdo/derecho y confirma los centros, las deadzones y
    el movimiento de los ejes, botones y POV. Activa vJoy manualmente y verifica
-   ambos dispositivos en `joy.cpl`, JoyToKey y Star Citizen. Conserva los IDs de
+   ambos dispositivos en `joy.cpl`, tu herramienta de asignación y tu juego. Conserva los IDs de
    vJoy 1 y 2; no necesitas reinstalar sus controladores.
 6. En **Inicio y bandeja**, guarda la configuración de inicio. La migración no
    habilita el inicio automático ni la activación automática de vJoy. Una vez
@@ -94,6 +94,27 @@ y **Salir completamente**. Salir completamente intenta neutralizar los vJoy
 y libera el controlador. La app evita abrir una segunda instancia para no
 competir por los mismos dispositivos. La activación automática está destinada
 a uso voluntario: verifica el perfil y el estado de la nave antes de usarlo.
+
+## Idioma (v2.2.0)
+Entra en **Inicio y bandeja → Idioma / Language**, selecciona Español o English
+y después elige **Salir completamente** desde la bandeja; vuelve a abrir
+StickTuner para aplicar el idioma. Se guarda en `%LOCALAPPDATA%\StickTuner\language.json`.
+No se modifica el perfil, el emparejamiento de ejes, el formato CSV ni el registro
+de inicio. El cambio no reinicia automáticamente la aplicación ni detiene por
+sí mismo la salida vJoy. Los mensajes del sistema o de drivers pueden seguir
+el idioma de Windows o de Qt.
+
+## HidHide (opcional)
+HidHide es un controlador y herramienta de configuración externos; no se
+distribuye ni se configura automáticamente con StickTuner. Permite evitar que
+los juegos reciban simultáneamente el joystick físico y el virtual.
+1. En Configuration Client → **Applications**, autoriza la ruta exacta de
+   `StickTuner.exe` (o el Python que ejecuta el código fuente).
+2. En **Devices**, selecciona solo las palancas físicas que deseas ocultar;
+   deja visibles vJoy 1 y 2, y activa el ocultamiento.
+3. Reinicia las aplicaciones afectadas cuando corresponda. Comprueba que
+   StickTuner sigue leyendo los físicos y que los virtuales responden en
+   `joy.cpl`. Reasigna el juego a los vJoy tras respaldar los bindings.
 
 ## Inicio rápido (Windows 11)
 1. Extrae el ZIP a una carpeta de tu PC; no ejecutes los BAT desde el ZIP.
@@ -166,13 +187,13 @@ Son indicadores orientativos, no tolerancias oficiales de Thrustmaster. La DZ
 sugerida es conservadora: si tocaste una palanca durante la medición, puede quedar
 sobrestimada. Repite varias veces y compara. El programa no distingue por sí solo
 un sensor defectuoso de una mano encima del joystick o de calibración del driver.
-Si el eje está estable pero Star Citizen sigue moviendo la nave, revisa bindings,
+Si el eje está estable pero el juego sigue recibiendo movimiento, revisa bindings,
 inversión, zona muerta, curvas y perfiles del juego.
 
 Ejemplo: centro +1,20%, jitter 0,40%, pico observado 1,80% → DZ sugerida 2,30%.
 Puedes elegir “Usar DZ solo en monitor” para ver los umbrales visuales recomendados.
 **No se aplica ningún valor a Windows, al hardware ni al juego.** Si quieres
-configurarlo en Star Citizen, comprueba cómo representa la zona muerta el juego
+configurarlo en tu juego o simulador, comprueba cómo representa la zona muerta el juego
 (porcentaje/normalizado) y las opciones disponibles por dispositivo y eje.
 
 ## Nuevo en v2.0: corrección en tiempo real
@@ -258,27 +279,27 @@ Si el controlador falla o hay cierre forzado no se puede garantizar la
 neutralización; comprueba joy.cpl y desconecta los bindings virtuales si procede.
 El centro del slider virtual no implica necesariamente acelerador cero en el juego.
 
-### Star Citizen y JoyToKey
+### Juegos, simuladores y herramientas de asignación
 
 - Respalda antes tus perfiles/bindings. Inicia StickTuner y activa la salida
-  antes de abrir Star Citizen o JoyToKey para identificar los vJoy.
-- En Star Citizen vuelve a asignar los ejes y botones de los vJoy 1/2,
+  antes de abrir el juego o la herramienta de asignación para identificar los vJoy.
+- En el juego vuelve a asignar los ejes y botones de los vJoy 1/2,
   moviendo una palanca a la vez. Quita las asignaciones físicas duplicadas
   (solo las que efectivamente se reemplacen). La numeración que usa el juego
   puede diferir de la ID vJoy. Si no quieres doble deadzone, ajusta la del juego
   una vez comprobada la de la app.
-- En JoyToKey identifica los dos vJoy en sus opciones de dispositivos,
+- En tu herramienta de asignación (p. ej., JoyToKey), identifica los dos vJoy en sus opciones de dispositivos,
   y asigna las teclas al vJoy correspondiente (los 16 botones y POV pasan sin
   modificación). Desactiva los mappings duplicados de las palancas físicas.
-  Si usas ejes como teclas, conserva o ajusta el umbral digital en JoyToKey:
+  Si usas ejes como teclas, conserva o ajusta el umbral digital de la herramienta:
   es distinto de la deadzone de entrada de StickTuner.
 - StickTuner no oculta dispositivos físicos ni altera los perfiles de
   ninguna aplicación. Si el juego detecta ambos durante la asignación,
   revisa manualmente el número de joystick. Si necesitas filtrado de
   dispositivos hacia aplicaciones, conviene configurarlo aparte y verificar
   que StickTuner conserve acceso físico; no es parte de esta versión.
-- Verifica primero en Windows, luego JoyToKey, y finalmente en un lugar
-  seguro de Star Citizen. La exacta detección y compatibilidad dependen
+- Verifica primero en Windows, luego la herramienta de asignación, y finalmente en un lugar
+  seguro del juego o simulador. La exacta detección y compatibilidad dependen
   de tu hardware, driver, versión del sistema y juego.
 
 **Validación:** esta edición conserva el motor anterior y añade pruebas unitarias de migración y registro de inicio. El script de construcción ejecuta las pruebas unitarias, las pruebas GUI simuladas y una prueba de apertura del EXE. La compilación y la integración con vJoy/HidHide y los joysticks reales requieren Windows; no se han verificado en este entorno.

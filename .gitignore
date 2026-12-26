@@ -20,3 +20,4 @@ instance.lock
 .vscode/
 .DS_Store
 Thumbs.db
+language.json
